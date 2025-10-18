@@ -2,8 +2,10 @@ import React from 'react'
 
 const Sectionn = () => {
   return (
-    <div>Sectionn 2 </div>
-  )
+    <div>
+      <Serch />
+    </div>
+  );
 }
 
 export default Sectionn
