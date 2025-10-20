@@ -112,7 +112,7 @@
 // xoshm nazanm
 import React, { useState } from "react";
 import { SearchData } from "../SearchData";
-import Dropdown from "../components/Dropdown";
+import Menu from "../components/Menu";
 import { useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 
@@ -186,7 +186,7 @@ const Serch = () => {
         {/* 🟢 LEFT SIDE */}
         <div className="flex flex-col items-center w-full">
           <div className="mb-6">
-            <Dropdown />
+            <Menu />
           </div>
 
           <div
