@@ -11,10 +11,24 @@ import Doc from './pages/Doc';
 import Section from './pages/Section';
 import Sectionn from "./pages/Sectionn";
 import Sectionnn from "./pages/Sectionnn";
-
+import Secti from "./pages/Secti";
+import Chalaki from "./pages/Chalaki";
+import Paiwandi from "./pages/Paiwandi";
+import Ktebxana from "./pages/ktebxana";
+import Amar from "./pages/Amar";
+import Blawkrawa from "./pages/Blawkrawa";
+import Photos from "./pages/Photos";
+import Manuscripts from "./pages/Manuscripts";
+import Books from "./pages/Books";
+import Files from "./pages/Files";
+import Paragraphs from "./pages/Paragraphs";
+import Newspapers from "./pages/Newspapers";
+import Letters from "./pages/Letters";
+import Magazines from "./pages/Magazines";
+import Journals from "./pages/Journals";
 const App = () => {
   return (
-    <div>
+    <div className='font-myFont'>
       <BrowserRouter>
         <Navbar />
         <Routes>
@@ -25,7 +39,21 @@ const App = () => {
           <Route path="/Section" element={<Section />} />
           <Route path="/Sectionn" element={<Sectionn />} />
           <Route path="/Sectionnn" element={<Sectionnn />} />
-
+          <Route path="/Secti" element={<Secti />} />
+          <Route path="/Chalaki" element={<Chalaki />} />
+          <Route path="/Paiwandi" element={<Paiwandi />} />
+          <Route path="/Ktebxana" element={<Ktebxana />} />
+          <Route path="/Amar" element={<Amar />} />
+          <Route path="/Blawkrawa" element={<Blawkrawa />} />
+          <Route path="/Photos" element={<Photos />} />
+          <Route path="/Manuscripts" element={<Manuscripts />} />
+          <Route path="/Books" element={<Books />} />
+          <Route path="/Files" element={<Files />} />
+          <Route path="/Paragraphs" element={<Paragraphs />} />
+          <Route path="/Newspapers" element={<Newspapers />} />
+          <Route path="/Letters" element={<Letters />} />
+          <Route path="/Magazines" element={<Magazines />} />
+          <Route path="/Journals" element={<Journals />} />
           <Route path="*" element={<P404 />} />
         </Routes>
       </BrowserRouter>

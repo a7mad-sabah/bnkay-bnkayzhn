@@ -1,32 +1,163 @@
-import React, { useState } from 'react'
-import { SearchData } from '../SearchData'
-import { data } from 'react-router-dom';
+// import React, { useState } from 'react'
+// import { SearchData } from '../SearchData'
+// import { data } from 'react-router-dom';
+// import Dropdown from "../components/Dropdown"; // ✅ import it
+// const Serch = () => {
+
+// const [search, setserch] = useState("");
+
+// const Updatesearch = (e) => {
+
+// setserch(e.target.value)
+
+// }
+
+//   return (
+//     <div>
+//       <div className="mt-10  cursor-default">
+//         <style>{`
+            
+//                 * {
+//                     font-family: 'font-myFont';
+//                 }
+//             `}</style>
+//         <h1 className="text-3xl font-semibold text-center mx-auto">
+//           Latest Blog
+//         </h1>
+//         <p className="text-sm text-slate-500 text-center mt-2 max-w-lg mx-auto">
+//           Stay ahead of the curve with fresh content on code, design, startups,
+//           and everything in between.
+//         </p>
+//       </div>
+//       <div className="mt-10 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2  justify-center items-center ">
+//         <div className=" flex justify-center items-center ">
+//           <div className="flex items-center border pr-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden max-w-md w-full">
+//             <svg
+//               xmlns="http://www.w3.org/2000/svg"
+//               width="20"
+//               height="20"
+//               viewBox="0 0 30 30"
+//               fill="#6B7280"
+//             >
+//               <path d="M13 3C7.489 3 3 7.489 3 13s4.489 10 10 10a9.95 9.95 0 0 0 6.322-2.264l5.971 5.971a1 1 0 1 0 1.414-1.414l-5.97-5.97A9.95 9.95 0 0 0 23 13c0-5.511-4.489-10-10-10m0 2c4.43 0 8 3.57 8 8s-3.57 8-8 8-8-3.57-8-8 3.57-8 8-8" />
+//             </svg>
+//             <input
+//               type="text"
+//               className="w-full h-full outline-none text-sm text-gray-500"
+//               placeholder="گەڕان "
+//               onChange={Updatesearch}
+//             />
+//             {/* <button
+//             type="submit"
+//             className="bg-indigo-500 w-32 h-9 rounded-full text-sm text-white mr-[5px]"
+          
+//           >
+//             Search
+//           </button> */}
+//           </div>
+//         </div>
+//         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 ">
+//           <div className="flex justify-center items-center font-myFont ">
+//             <Dropdown />
+//           </div>
+//         </div>
+//         <div className="mr-15  cursor-default mt-10 flex justify-center items-center">
+//           <div className=" grid grid-cols-3 gap-5 w-full">
+//             {SearchData.filter((data) => {
+//               if (search === "") return data;
+//               else if (data.name.toLowerCase().includes(search.toLowerCase()))
+//                 return data;
+//               else if (data.phone.includes(search.toLowerCase())) return data;
+//               else if (data.email.includes(search.toLowerCase())) return data;
+//             }).map((data, index) => {
+//               return (
+//                 <div className="card bg-base-100 w-96 border rounded hover:shadow-2xs shadow-blue-800">
+//                   <figure className="px-5 pt-5">
+//                     <img
+//                       src="https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp"
+//                       alt="Shoes"
+//                       className="rounded-xl"
+//                     />
+//                   </figure>
+//                   <div className="card-body items-center text-center ">
+//                     <div key={index}>
+//                       <div>{data.name}</div>
+//                       <div>{data.email}</div>
+//                       <div>{data.phone}</div>
+//                     </div>
+
+//                     <div className="card-actions">
+//                       {/* <button className="btn btn-primary ">Buy Now</button> */}
+//                     </div>
+//                   </div>
+//                 </div>
+//               );
+//             })}
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
 
 
+  
+// }
+
+// export default Serch
+// pesh gorene cart
+
+import React, { useState } from "react";
+import { SearchData } from "../SearchData";
+import Dropdown from "../components/Dropdown";
+import { useNavigate } from "react-router-dom";
+import { BookOpen } from "lucide-react";
 
 const Serch = () => {
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const navigate = useNavigate();
 
-const [search, setserch] = useState("");
+  const itemsPerPage = 10;
 
-const Updatesearch = (e) => {
+  const updateSearch = (e) => {
+    setSearch(e.target.value);
+    setCurrentPage(1); // reset to page 1 when searching
+  };
 
-setserch(e.target.value)
+  // Filtered results
+  const filteredData = SearchData.filter((data) => {
+    if (search === "") return data;
+    if (data.name.toLowerCase().includes(search.toLowerCase())) return data;
+    if (data.phone.includes(search.toLowerCase())) return data;
+    if (data.email.toLowerCase().includes(search.toLowerCase())) return data;
+    return null;
+  });
 
-}
+  // Pagination
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentItems = filteredData.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
 
+  const handleClick = (id) => {
+    navigate(`/details/${id}`);
+  };
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
 
   return (
-    <div>
-      <div
-        className="mt-10  cursor-default"
-      >
+    <div className="p-8">
+      {/* Header */}
+      <div className="mt-5 cursor-default">
         <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-            
-                * {
-                    font-family: 'Poppins', sans-serif;
-                }
-            `}</style>
+          * {
+            font-family: 'font-myFont';
+          }
+        `}</style>
         <h1 className="text-3xl font-semibold text-center mx-auto">
           Latest Blog
         </h1>
@@ -36,72 +167,95 @@ setserch(e.target.value)
         </p>
       </div>
 
-      <div className=" flex justify-center items-center m-10">
-        <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden max-w-md w-full">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="30"
-            height="30"
-            viewBox="0 0 30 30"
-            fill="#6B7280"
-          >
-            <path d="M13 3C7.489 3 3 7.489 3 13s4.489 10 10 10a9.95 9.95 0 0 0 6.322-2.264l5.971 5.971a1 1 0 1 0 1.414-1.414l-5.97-5.97A9.95 9.95 0 0 0 23 13c0-5.511-4.489-10-10-10m0 2c4.43 0 8 3.57 8 8s-3.57 8-8 8-8-3.57-8-8 3.57-8 8-8" />
-          </svg>
-          <input
-            type="text"
-            className="w-full h-full outline-none text-sm text-gray-500"
-            placeholder="Serch for anythink"
-            onChange={Updatesearch}
-          />
-          {/* <button
-            type="submit"
-            className="bg-indigo-500 w-32 h-9 rounded-full text-sm text-white mr-[5px]"
-          
-          >
-            Search
-          </button> */}
+      {/* Search + Dropdown */}
+      <div className="mt-10 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center">
+        <div className="grid grid-cols-2 grid-Rows-2 sm:grid-cols-2 md:grid-cols-2">
+          <div></div>
+          <div className="flex justify-center items-center font-myFont ">
+            <Dropdown />
+          </div>
+        </div>
+        <div className="flex justify-center items-center">
+          <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden max-w-md w-full">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 30 30"
+              fill="#6B7280"
+            >
+              <path d="M13 3C7.489 3 3 7.489 3 13s4.489 10 10 10a9.95 9.95 0 0 0 6.322-2.264l5.971 5.971a1 1 0 1 0 1.414-1.414l-5.97-5.97A9.95 9.95 0 0 0 23 13c0-5.511-4.489-10-10-10m0 2c4.43 0 8 3.57 8 8s-3.57 8-8 8-8-3.57-8-8 3.57-8 8-8" />
+            </svg>
+            <input
+              type="text"
+              className="w-full h-full outline-none text-sm text-gray-500"
+              placeholder="Search Here ..."
+              onChange={updateSearch}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="ml-20  cursor-default">
-        <div className=" grid grid-cols-3 gap-5 w-full">
-          {SearchData.filter((data) => {
-            if (search === "") return data;
-            else if (data.name.toLowerCase().includes(search.toLowerCase()))
-              return data;
-            else if (data.phone.includes(search.toLowerCase())) return data;
-            else if (data.email.includes(search.toLowerCase())) return data;
-          }).map((data, index) => {
-            return (
-              <div className="card bg-base-100 w-96 border rounded hover:shadow-2xs shadow-blue-800">
-                <figure className="px-5 pt-5">
-                  <img
-                    src="https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp"
-                    alt="Shoes"
-                    className="rounded-xl"
-                  />
-                </figure>
-                <div className="card-body items-center text-center ">
-                  <div key={index}>
-                    <div>{data.name}</div>
-                    <div>{data.email}</div>
-                    <div>{data.phone}</div>
-                  </div>
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center mr-10">
+        <div></div>
 
-                  <div className="card-actions">
-                    {/* <button className="btn btn-primary ">Buy Now</button> */}
-                  </div>
+        {/* 📚 Book List */}
+        <div className="mt-10 flex justify-start">
+          <ul className="list bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
+            {currentItems.map((data, index) => (
+              <li
+                key={index}
+                onClick={() => handleClick(data.id)}
+                className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 hover:bg-gray-50 transition cursor-pointer"
+              >
+                {/* Icon - closer to text */}
+                <div className="text-blue-600">
+                  <BookOpen size={22} />
                 </div>
+
+                {/* Text Info */}
+                <div className="text-left">
+                  <div className="font-semibold text-gray-800">{data.name}</div>
+                  <div className="text-xs uppercase font-semibold text-gray-500">
+                    {data.email}
+                  </div>
+                  <div className="text-xs text-gray-400">{data.phone}</div>
+                </div>
+              </li>
+            ))}
+
+            {filteredData.length === 0 && (
+              <div className="text-center text-gray-500 p-6">
+                No results found 🙁
               </div>
-            );
-          })}
+            )}
+          </ul>
         </div>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center mr-10">
+        <div></div>
+
+        {/* 🔢 Pagination with page numbers */}
+        {filteredData.length > itemsPerPage && (
+          <div className="flex justify-center items-center mt-8 space-x-2">
+            {Array.from({ length: totalPages }, (_, index) => (
+              <button
+                key={index + 1}
+                onClick={() => handlePageChange(index + 1)}
+                className={`px-3 py-1 rounded-full text-sm font-medium ${
+                  currentPage === index + 1
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                }`}
+              >
+                {index + 1}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
+};
 
-
-  
-}
-
-export default Serch
+export default Serch;

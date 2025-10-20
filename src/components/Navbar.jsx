@@ -1,155 +1,120 @@
-// Navbar file , main page 
-// import React from 'react'
-// import { IoIosArrowUp } from "react-icons/io";
-// import { GrLanguage } from "react-icons/gr";
-// import { Link } from 'react-router-dom';
-// import Doc from "../pages/Doc"
-// const Navbar = () => {
-//   return (
-//     //  className='fixed left-0 right-0 z-50 py-4
-//     <div className="mt-5">
-//       <div>
-//         <header class="flex items-center justify-between px-6 py-3 md:py-4 shadow max-w-5xl rounded-full mx-auto w-full bg-white ">
-//           <a href="">
-//             <img src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/dummyLogo/prebuiltuiDummyLogo.svg" />
-//           </a>
-//           <nav
-//             id="menu"
-//             class="max-md:absolute max-md:top-0 max-md:left-0 max-md:overflow-hidden items-center justify-center max-md:h-full max-md:w-0 transition-[width] bg-white/50 backdrop-blur flex-col md:flex-row flex gap-8 text-gray-900 text-sm font-normal"
-//           >
-//             <Link class="hover:text-indigo-600" to="/">
-//               Home
-//             </Link>
-
-//             <Link class="hover:text-indigo-600" to="/Bash">
-//               Section
-
-//             </Link>
-//             <Link class="hover:text-indigo-600" to="/doc">
-//               Docs
-//             </Link>
-
-//             <Link class="hover:text-indigo-600" to="/Darbara">
-//               About
-//             </Link>
-
-//             {/* <button id="closeMenu" class="md:hidden text-gray-600">
-//             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-//                 stroke-linecap="round" stroke-linejoin="round">
-//                 <path d="M6 18L18 6M6 6l12 12" />
-//             </svg>
-//         </button> */}
-//           </nav>
-
-//           <div class="flex items-center space-x-4">
-//           <button class="size-8 flex items-center justify-center hover:bg-gray-100 transition border border-slate-300 rounded-md">
-//             <svg
-//               width="15"
-//               height="15"
-//               viewBox="0 0 15 15"
-//               fill="none"
-//               xmlns="http://www.w3.org/2000/svg"
-//             >
-//               <path
-//                 d="M7.5 10.39a2.889 2.889 0 1 0 0-5.779 2.889 2.889 0 0 0 0 5.778M7.5 1v.722m0 11.556V14M1 7.5h.722m11.556 0h.723m-1.904-4.596-.511.51m-8.172 8.171-.51.511m-.001-9.192.51.51m8.173 8.171.51.511"
-//                 stroke="#353535"
-//                 stroke-width="1.5"
-//                 stroke-linecap="round"
-//                 stroke-linejoin="round"
-//               />
-//             </svg>
-//           </button>
-//             {/* <a
-//               class="hidden md:flex bg-indigo-600 text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-indigo-700 transition"
-//               href="#"
-//             >
-//               Sign up
-//             </a> */}
-//           </div>
-//         </header>
-//         {/* 
-// <script>
-//     const openMenu = document.getElementById('openMenu');
-//     const closeMenu = document.getElementById('closeMenu');
-//     const menu = document.getElementById('menu');
-
-//     openMenu.addEventListener('click', () => {
-//         menu.classList.remove('max-md:w-0');
-//         menu.classList.add('max-md:w-full');
-//     });
-
-//     closeMenu.addEventListener('click', () => {
-//         menu.classList.remove('max-md:w-full');
-//         menu.classList.add('max-md:w-0');
-//     });
-// </script> */}
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default Navbar
-
-
 import React from "react";
 import { Link } from "react-router-dom";
-import Dropdown from "./dropdown"; // ✅ import it
+import Logo from "../pages/Logo";
 
 const Navbar = () => {
   return (
-    <div className="mt-5">
-      <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow max-w-5xl rounded-full mx-auto w-full bg-white">
-        <a href="#">
-          <img
-            src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/dummyLogo/prebuiltuiDummyLogo.svg"
-            alt="Logo"
-          />
-        </a>
+    <div>
+      <style>{`
+        * {
+          font-family: 'myFont';
+        }
+      `}</style>
 
-        <nav className="flex items-center gap-8 text-gray-900 text-sm font-normal">
-          <Link className="hover:text-indigo-600" to="/">
-            Home
-          </Link>
+      <Logo />
 
-          {/* 🧭 Replace Section link with dropdown */}
-          <Dropdown />
-
-          <Link className="hover:text-indigo-600" to="/doc">
-            Docs
-          </Link>
-
-          <Link className="hover:text-indigo-600" to="/darbara">
-            About
-          </Link>
-        </nav>
-
-        <div className="flex items-center space-x-4">
-          <button className="size-8 flex items-center justify-center hover:bg-gray-100 transition border border-slate-300 rounded-md">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 15 15"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+      <div className="mt-10 font-myFont">
+        <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow max-w-5xl mx-auto w-full bg-white">
+          {/* --- Social Media (Left Side) --- */}
+          <div className="grid grid-cols-3 gap-6">
+            <a
+              href="https://www.facebook.com/prebuiltui"
+              target="_blank"
+              rel="noreferrer"
             >
-              <path
-                d="M7.5 10.39a2.889 2.889 0 1 0 0-5.779 2.889 2.889 0 0 0 0 5.778M7.5 1v.722m0 11.556V14M1 7.5h.722m11.556 0h.723m-1.904-4.596-.511.51m-8.172 8.171-.51.511m-.001-9.192.51.51m8.173 8.171.51.511"
-                stroke="#353535"
-                strokeWidth="1.5"
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-      </header>
+                className="lucide lucide-facebook size-5 hover:text-indigo-500"
+                aria-hidden="true"
+              >
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3.64l.36-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+            </a>
+
+            <a
+              href="https://www.instagram.com/prebuiltui"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-instagram size-5 hover:text-indigo-500"
+                aria-hidden="true"
+              >
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.5" y1="6.5" y2="6.5" />
+              </svg>
+            </a>
+
+            <a
+              href="https://www.youtube.com/@prebuiltui"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-youtube size-5 hover:text-indigo-500"
+                aria-hidden="true"
+              >
+                <path d="M2.5 8.5c.2-1.6 1.3-2.9 2.9-3.1 3.7-.4 10.5-.4 14.2 0 1.6.2 2.7 1.5 2.9 3.1.3 2.2.3 5.8 0 8-.2 1.6-1.3 2.9-2.9 3.1-3.7.4-10.5.4-14.2 0-1.6-.2-2.7-1.5-2.9-3.1a57 57 0 0 1 0-8Z" />
+                <path d="m10 15 5-3-5-3v6z" />
+              </svg>
+            </a>
+          </div>
+
+          {/* --- Navigation Links (Right Side) --- */}
+          <nav className="flex items-center gap-8 text-gray-900 text-sm font-normal">
+            <Link className="hover:text-indigo-600" to="/Darbara">
+              دەربارە
+            </Link>
+            <Link className="hover:text-indigo-600" to="/Paiwandi">
+              پەیوەندی
+            </Link>
+            <Link className="hover:text-indigo-600" to="/Blawkrawa">
+              بڵاوکراوەی بنکە
+            </Link>
+            <Link className="hover:text-indigo-600" to="/Amar">
+              ئاماری بەڵگە بەردەستەکان
+            </Link>
+            <Link className="hover:text-indigo-600" to="/ktebxana">
+              سەبارەت بە کتێبخانە
+            </Link>
+            <Link className="hover:text-indigo-600" to="/Chalaki">
+              چالاکی
+            </Link>
+            <Link className="hover:text-indigo-600" to="/">
+              سەرەکی
+            </Link>
+          </nav>
+        </header>
+      </div>
     </div>
   );
 };
 
 export default Navbar;
-
-
-
-
-

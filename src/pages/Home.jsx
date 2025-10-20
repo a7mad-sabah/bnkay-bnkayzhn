@@ -3,17 +3,11 @@ import Serch from './Serch'
 
 const Home = () => {
   return (
-    <div>
-<div>
-
-
-
-
-</div>
-
-<Serch/>
+    <div className='font-myFont'>
+  
+      <Serch />
     </div>
-  )
+  );
 }
 
 export default Home

@@ -1,1 +1,15 @@
+@font-face {
+  font-family: myFont;
+  src: url(./assets//fonts/rudawregular2.ttf);
+}
+
 @import "tailwindcss";
+
+@theme{
+
+--font-myFont:myFont,"sans-serif";
+
+}
+   * {
+                    font-family: 'font-myFont';
+                }
