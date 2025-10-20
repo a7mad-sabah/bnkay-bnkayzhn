@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -21,7 +20,7 @@ const Dropdown = () => {
   };
 
   return (
-    <div className="relative "  dir="rtl">
+    <div className="relative " dir="rtl">
       {/* Dropdown Button */}
       <button
         type="button"
