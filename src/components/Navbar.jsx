@@ -87,7 +87,7 @@ const Navbar = () => {
             </a>
           </div>
 
-          {/* --- Navigation Links (Right Side) --- */}
+          {/* --- Navigation Links (Right Side) ------ */}
           <nav className="flex items-center gap-8 text-gray-900 text-sm font-normal">
             <Link className="hover:text-indigo-600" to="/Darbara">
               دەربارە
