@@ -22,7 +22,7 @@ const Dropdown = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative "  dir="rtl">
       {/* Dropdown Button */}
       <button
         type="button"

@@ -115,6 +115,7 @@ import { BookOpen } from "lucide-react";
 const Serch = () => {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedFilter, setSelectedFilter] = useState("all");
   const navigate = useNavigate();
 
   const itemsPerPage = 10;
@@ -124,12 +125,24 @@ const Serch = () => {
     setCurrentPage(1);
   };
 
+  // 🟢 Apply filtering based on selected radio button
   const filteredData = SearchData.filter((data) => {
-    if (search === "") return data;
-    if (data.name.toLowerCase().includes(search.toLowerCase())) return data;
-    if (data.phone.includes(search.toLowerCase())) return data;
-    if (data.email.toLowerCase().includes(search.toLowerCase())) return data;
-    return null;
+    const term = search.toLowerCase();
+
+    // 🔹 1) Search bar filter
+    const matchesSearch =
+      data.name.toLowerCase().includes(term) ||
+      data.phone.toLowerCase().includes(term) ||
+      data.email.toLowerCase().includes(term);
+
+    // 🔹 2) Radio filter
+    let matchesRadio = true;
+    if (selectedFilter === "email") matchesRadio = data.email;
+    if (selectedFilter === "phone") matchesRadio = data.phone;
+    if (selectedFilter === "name") matchesRadio = data.name;
+    if (selectedFilter === "none") matchesRadio = false;
+
+    return matchesSearch && matchesRadio;
   });
 
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
@@ -147,29 +160,68 @@ const Serch = () => {
     setCurrentPage(pageNumber);
   };
 
+  // 🟢 Handle radio filter change
+  const handleFilterChange = (value) => {
+    setSelectedFilter(value);
+    setCurrentPage(1);
+  };
+
   return (
-    <div className="m-8 font-myFont">
+    <div className="m-10 font-myFont">
       {/* Header */}
-      <div className="mt-5 cursor-default">
-        <h1 className="text-4xl font-semibold text-center mx-auto">
-          Latest Blog
-        </h1>
-        <p className="text-sm text-slate-500 text-center mt-2 max-w-lg mx-auto">
-          Stay ahead of the curve with fresh content on code,<br></br> design, startups,
-          and everything in between.
+      <div className="mt-5 cursor-default text-center">
+        <h1 className="text-4xl font-semibold">Latest Blog</h1>
+        <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
+          Stay ahead of the curve with fresh content on code,
+          <br /> design, startups, and everything in between.
         </p>
       </div>
 
-      {/* Search + Dropdown */}
-      <div className="mt-10 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center">
-        <div className="grid grid-cols-2">
-          <div></div>
-          <div className="flex justify-center items-center font-myFont">
+      {/* 🔲 Main Two-Column Layout */}
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 justify-center items-start max-w-6xl mx-auto">
+        {/* 🟢 LEFT SIDE */}
+        <div className="flex flex-col items-center w-full">
+          <div className="mb-6">
             <Dropdown />
           </div>
+
+          <div
+            className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs "
+            dir="rtl"
+          >
+            <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center ">
+              :ئاکامی گەڕان لە هەر کێڵگەیەکدا{" "}
+            </h2>
+            <div className="flex flex-col space-y-2 pt-3  ">
+              {[
+                { label: "تەواوی کێڵگەکان", value: "all" },
+                { label: "کۆمەڵناسی", value: "name" },
+                { label: "پیشەیی", value: "email" },
+                { label: "عیلمی و فێرکاری", value: "phone" },
+                // { label: "No Filter", value: "none" },
+              ].map((item) => (
+                <label
+                  key={item.value}
+                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-blue-600 transition"
+                >
+                  <input
+                    type="radio"
+                    name="filter"
+                    checked={selectedFilter === item.value}
+                    onChange={() => handleFilterChange(item.value)}
+                    className="accent-blue-600 cursor-pointer"
+                  />
+                  <span>{item.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="flex justify-center items-center">
-          <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden max-w-md w-full">
+
+        {/* 🟢 RIGHT SIDE */}
+        <div className="flex flex-col items-center w-full">
+          {/* Search bar */}
+          <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden w-full max-w-md mb-6">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
@@ -186,14 +238,8 @@ const Serch = () => {
               onChange={updateSearch}
             />
           </div>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center mr-10">
-        <div></div>
-
-        {/* 📚 Book List */}
-        <div className="mt-10 flex justify-start">
+          {/* Book list */}
           <ul className="bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
             {currentItems.map((data, index) => (
               <li
@@ -220,30 +266,26 @@ const Serch = () => {
               </div>
             )}
           </ul>
+
+          {/* Pagination */}
+          {filteredData.length > itemsPerPage && (
+            <div className="flex justify-center items-center mt-8 space-x-2">
+              {Array.from({ length: totalPages }, (_, index) => (
+                <button
+                  key={index + 1}
+                  onClick={() => handlePageChange(index + 1)}
+                  className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    currentPage === index + 1
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  }`}
+                >
+                  {index + 1}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center mr-10">
-        <div></div>
-
-        {/* 🔢 Pagination */}
-        {filteredData.length > itemsPerPage && (
-          <div className="flex justify-center items-center mt-8 space-x-2">
-            {Array.from({ length: totalPages }, (_, index) => (
-              <button
-                key={index + 1}
-                onClick={() => handlePageChange(index + 1)}
-                className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  currentPage === index + 1
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                }`}
-              >
-                {index + 1}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );

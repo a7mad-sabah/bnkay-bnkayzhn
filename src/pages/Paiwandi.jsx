@@ -2,11 +2,8 @@ import React from 'react'
 
 const Paiwandi = () => {
   return (
-    <div>
-
-
-
-      
+    <div  >
+paiweandi
     </div>
   )
 }
