@@ -2,7 +2,7 @@ import React from 'react'
 
 const P404 = () => {
   return (
-    <div>    
+    <div className='mt-10' >    
         <div className="flex flex-col items-center justify-center text-sm max-md:px-4">
             <h1 className="text-8xl md:text-9xl font-bold text-indigo-500">404</h1>
             <div className="h-1 w-16 rounded bg-indigo-500 my-5 md:my-7"></div>

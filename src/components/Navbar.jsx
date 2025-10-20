@@ -107,7 +107,10 @@ const Navbar = () => {
             <Link className="hover:text-indigo-600" to="/Chalaki">
               چالاکی
             </Link>
-            <Link className="hover:text-indigo-600" to="/">
+            <Link
+              className="hover:text-indigo-600 font-myFont"
+              to="/"
+            >
               سەرەکی
             </Link>
           </nav>

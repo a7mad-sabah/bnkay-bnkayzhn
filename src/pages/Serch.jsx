@@ -121,10 +121,9 @@ const Serch = () => {
 
   const updateSearch = (e) => {
     setSearch(e.target.value);
-    setCurrentPage(1); // reset to page 1 when searching
+    setCurrentPage(1);
   };
 
-  // Filtered results
   const filteredData = SearchData.filter((data) => {
     if (search === "") return data;
     if (data.name.toLowerCase().includes(search.toLowerCase())) return data;
@@ -133,7 +132,6 @@ const Serch = () => {
     return null;
   });
 
-  // Pagination
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentItems = filteredData.slice(
@@ -150,28 +148,23 @@ const Serch = () => {
   };
 
   return (
-    <div className="p-8">
+    <div className="m-8 font-myFont">
       {/* Header */}
       <div className="mt-5 cursor-default">
-        <style>{`
-          * {
-            font-family: 'font-myFont';
-          }
-        `}</style>
-        <h1 className="text-3xl font-semibold text-center mx-auto">
+        <h1 className="text-4xl font-semibold text-center mx-auto">
           Latest Blog
         </h1>
         <p className="text-sm text-slate-500 text-center mt-2 max-w-lg mx-auto">
-          Stay ahead of the curve with fresh content on code, design, startups,
+          Stay ahead of the curve with fresh content on code,<br></br> design, startups,
           and everything in between.
         </p>
       </div>
 
       {/* Search + Dropdown */}
       <div className="mt-10 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center">
-        <div className="grid grid-cols-2 grid-Rows-2 sm:grid-cols-2 md:grid-cols-2">
+        <div className="grid grid-cols-2">
           <div></div>
-          <div className="flex justify-center items-center font-myFont ">
+          <div className="flex justify-center items-center font-myFont">
             <Dropdown />
           </div>
         </div>
@@ -201,19 +194,16 @@ const Serch = () => {
 
         {/* 📚 Book List */}
         <div className="mt-10 flex justify-start">
-          <ul className="list bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
+          <ul className="bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
             {currentItems.map((data, index) => (
               <li
                 key={index}
                 onClick={() => handleClick(data.id)}
                 className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 hover:bg-gray-50 transition cursor-pointer"
               >
-                {/* Icon - closer to text */}
                 <div className="text-blue-600">
                   <BookOpen size={22} />
                 </div>
-
-                {/* Text Info */}
                 <div className="text-left">
                   <div className="font-semibold text-gray-800">{data.name}</div>
                   <div className="text-xs uppercase font-semibold text-gray-500">
@@ -232,10 +222,11 @@ const Serch = () => {
           </ul>
         </div>
       </div>
+
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 justify-center items-center mr-10">
         <div></div>
 
-        {/* 🔢 Pagination with page numbers */}
+        {/* 🔢 Pagination */}
         {filteredData.length > itemsPerPage && (
           <div className="flex justify-center items-center mt-8 space-x-2">
             {Array.from({ length: totalPages }, (_, index) => (
