@@ -455,7 +455,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User } from "lucide-react"; // icon
 import Logo from "../pages/Logo";
-
 const Navbar = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -520,7 +519,7 @@ const Navbar = () => {
                 onClick={() => {
                   setIsAdmin(false);
                   alert("🔄 گەڕایەوە بۆ باری یوزەر");
-                  window.location.reload(); // بۆ ئەوەی پەیجی زیادکردنیش دووبارە لادەبێت
+                  navigate("/"); // 🚀 redirect بکە بۆ پەیجی سەرەکی
                 }}
                 className="cursor-pointer hover:text-indigo-600 relative"
               >
@@ -561,7 +560,7 @@ const Navbar = () => {
           </div>
 
           {/* سۆشیاڵ میدیا  */}
-          {/* <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-3 gap-6">
             <a
               href="https://www.facebook.com/prebuiltui"
               target="_blank"
@@ -582,7 +581,6 @@ const Navbar = () => {
               </svg>
             </a>
 
-            Instagram
             <a
               href="https://www.instagram.com/prebuiltui"
               target="_blank"
@@ -605,7 +603,6 @@ const Navbar = () => {
               </svg>
             </a>
 
-            YouTube
             <a
               href="https://www.youtube.com/@prebuiltui"
               target="_blank"
@@ -626,7 +623,7 @@ const Navbar = () => {
                 <path d="m10 15 5-3-5-3v6z" />
               </svg>
             </a>
-          </div> */}
+          </div>
 
           {/* ---- Center: Navigation ---- */}
           <nav className="flex items-center gap-6 text-gray-900 text-sm font-normal">
