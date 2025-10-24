@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { SearchData } from "../SearchData";
 import Menu from "../components/Menu";
@@ -27,7 +26,6 @@ const Serch = () => {
     setCurrentPage(1);
   };
 
-  // ✅ فلتەرکردن بە پێی هەردوو (جۆر + کێڵگە)
   const filteredData = SearchData.filter((data) => {
     const term = search.toLowerCase();
     const matchesSearch =
@@ -93,9 +91,71 @@ const Serch = () => {
     );
   };
 
+  // ✅ Component Pagination
+  const Pagination = () => (
+    <div className="flex items-center justify-between w-full max-w-80 text-gray-500 font-medium mt-6">
+      <button
+        onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
+        disabled={currentPage === 1}
+        aria-label="prev"
+        className={`rounded-full bg-slate-200/50 ${
+          currentPage === 1 ? "opacity-40 cursor-not-allowed" : ""
+        }`}
+      >
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <path
+            d="M22.499 12.85a.9.9 0 0 1 .57.205l.067.06a.9.9 0 0 1 .06 1.206l-.06.066-5.585 5.586-.028.027.028.027 5.585 5.587a.9.9 0 0 1 .06 1.207l-.06.066a.9.9 0 0 1-1.207.06l-.066-.06-6.25-6.25a1 1 0 0 1-.158-.212l-.038-.08a.9.9 0 0 1-.03-.606l.03-.083a1 1 0 0 1 .137-.226l.06-.066 6.25-6.25a.9.9 0 0 1 .635-.263Z"
+            fill="#475569"
+            stroke="#475569"
+            strokeWidth=".078"
+          />
+        </svg>
+      </button>
+
+      <div className="flex items-center gap-2 text-sm font-medium">
+        {[...Array(totalPages)].map((_, i) => (
+          <button
+            key={i}
+            onClick={() => handlePageChange(i + 1)}
+            className={`h-10 w-10 flex items-center justify-center aspect-square rounded-full ${
+              currentPage === i + 1
+                ? "text-indigo-500 border border-indigo-200"
+                : ""
+            }`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+
+      <button
+        onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
+        disabled={currentPage === totalPages}
+        aria-label="next"
+        className={`rounded-full bg-slate-200/50 ${
+          currentPage === totalPages ? "opacity-40 cursor-not-allowed" : ""
+        }`}
+      >
+        <svg
+          className="rotate-180"
+          width="40"
+          height="40"
+          viewBox="0 0 40 40"
+          fill="none"
+        >
+          <path
+            d="M22.499 12.85a.9.9 0 0 1 .57.205l.067.06a.9.9 0 0 1 .06 1.206l-.06.066-5.585 5.586-.028.027.028.027 5.585 5.587a.9.9 0 0 1 .06 1.207l-.06.066a.9.9 0 0 1-1.207.06l-.066-.06-6.25-6.25a1 1 0 0 1-.158-.212l-.038-.08a.9.9 0 0 1-.03-.606l.03-.083a1 1 0 0 1 .137-.226l.06-.066 6.25-6.25a.9.9 0 0 1 .635-.263Z"
+            fill="#475569"
+            stroke="#475569"
+            strokeWidth=".078"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+
   return (
     <div className="m-10 font-myFont">
-      {/* سەرپەڕ */}
       <div className="mt-5 cursor-default text-center">
         <h1 className="text-4xl font-semibold">Latest Blog</h1>
         <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
@@ -113,7 +173,7 @@ const Serch = () => {
             <Menu />
           </div>
 
-          {/* ✅ چێکبۆکسەکانی جۆر */}
+          {/* چێکبۆکسەکانی جۆر */}
           <div
             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-sm mt-6"
             dir="rtl"
@@ -145,7 +205,7 @@ const Serch = () => {
             </div>
           </div>
 
-          {/* ✅ چێکبۆکسەکانی کێڵگەکان */}
+          {/* چێکبۆکسەکانی کێڵگە */}
           <div
             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
             dir="rtl"
@@ -179,7 +239,6 @@ const Serch = () => {
 
         {/* لای راست */}
         <div className="flex flex-col items-center w-full">
-          {/* نوسینی گەڕان */}
           <div
             className="flex items-center border pr-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden w-full max-w-md mb-6"
             dir="rtl"
@@ -192,7 +251,6 @@ const Serch = () => {
             />
           </div>
 
-          {/* لیستی داتا */}
           <ul className="bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
             {currentItems.map((data, index) => (
               <li
@@ -227,6 +285,9 @@ const Serch = () => {
               </div>
             )}
           </ul>
+
+          {/* ✅ Pagination */}
+          {totalPages > 1 && <Pagination />}
         </div>
       </div>
     </div>
