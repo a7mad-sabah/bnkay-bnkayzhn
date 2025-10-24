@@ -1,125 +1,14 @@
-// import React, { useState } from 'react'
-// import { SearchData } from '../SearchData'
-// import { data } from 'react-router-dom';
-// import Dropdown from "../components/Dropdown"; // ✅ import it
-// const Serch = () => {
 
-// const [search, setserch] = useState("");
-
-// const Updatesearch = (e) => {
-
-// setserch(e.target.value)
-
-// }
-
-//   return (
-//     <div>
-//       <div className="mt-10  cursor-default">
-//         <style>{`
-            
-//                 * {
-//                     font-family: 'font-myFont';
-//                 }
-//             `}</style>
-//         <h1 className="text-3xl font-semibold text-center mx-auto">
-//           Latest Blog
-//         </h1>
-//         <p className="text-sm text-slate-500 text-center mt-2 max-w-lg mx-auto">
-//           Stay ahead of the curve with fresh content on code, design, startups,
-//           and everything in between.
-//         </p>
-//       </div>
-//       <div className="mt-10 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2  justify-center items-center ">
-//         <div className=" flex justify-center items-center ">
-//           <div className="flex items-center border pr-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden max-w-md w-full">
-//             <svg
-//               xmlns="http://www.w3.org/2000/svg"
-//               width="20"
-//               height="20"
-//               viewBox="0 0 30 30"
-//               fill="#6B7280"
-//             >
-//               <path d="M13 3C7.489 3 3 7.489 3 13s4.489 10 10 10a9.95 9.95 0 0 0 6.322-2.264l5.971 5.971a1 1 0 1 0 1.414-1.414l-5.97-5.97A9.95 9.95 0 0 0 23 13c0-5.511-4.489-10-10-10m0 2c4.43 0 8 3.57 8 8s-3.57 8-8 8-8-3.57-8-8 3.57-8 8-8" />
-//             </svg>
-//             <input
-//               type="text"
-//               className="w-full h-full outline-none text-sm text-gray-500"
-//               placeholder="گەڕان "
-//               onChange={Updatesearch}
-//             />
-//             {/* <button
-//             type="submit"
-//             className="bg-indigo-500 w-32 h-9 rounded-full text-sm text-white mr-[5px]"
-          
-//           >
-//             Search
-//           </button> */}
-//           </div>
-//         </div>
-//         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 ">
-//           <div className="flex justify-center items-center font-myFont ">
-//             <Dropdown />
-//           </div>
-//         </div>
-//         <div className="mr-15  cursor-default mt-10 flex justify-center items-center">
-//           <div className=" grid grid-cols-3 gap-5 w-full">
-//             {SearchData.filter((data) => {
-//               if (search === "") return data;
-//               else if (data.name.toLowerCase().includes(search.toLowerCase()))
-//                 return data;
-//               else if (data.phone.includes(search.toLowerCase())) return data;
-//               else if (data.email.includes(search.toLowerCase())) return data;
-//             }).map((data, index) => {
-//               return (
-//                 <div className="card bg-base-100 w-96 border rounded hover:shadow-2xs shadow-blue-800">
-//                   <figure className="px-5 pt-5">
-//                     <img
-//                       src="https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp"
-//                       alt="Shoes"
-//                       className="rounded-xl"
-//                     />
-//                   </figure>
-//                   <div className="card-body items-center text-center ">
-//                     <div key={index}>
-//                       <div>{data.name}</div>
-//                       <div>{data.email}</div>
-//                       <div>{data.phone}</div>
-//                     </div>
-
-//                     <div className="card-actions">
-//                       {/* <button className="btn btn-primary ">Buy Now</button> */}
-//                     </div>
-//                   </div>
-//                 </div>
-//               );
-//             })}
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-
-
-  
-// }
-
-// export default Serch
-// pesh gorene cart
-
-
-
-
-// xoshm nazanm
 // import React, { useState } from "react";
 // import { SearchData } from "../SearchData";
 // import Menu from "../components/Menu";
 // import { useNavigate } from "react-router-dom";
 // import { BookOpen } from "lucide-react";
-
+// import Amar from "../pages/Amar"
 // const Serch = () => {
 //   const [search, setSearch] = useState("");
 //   const [currentPage, setCurrentPage] = useState(1);
-//   const [selectedFilter, setSelectedFilter] = useState("all");
+//   const [selectedFilters, setSelectedFilters] = useState([]); // 🟢 array of selected filters
 //   const navigate = useNavigate();
 
 //   const itemsPerPage = 10;
@@ -129,24 +18,42 @@
 //     setCurrentPage(1);
 //   };
 
-//   // 🟢 Apply filtering based on selected radio button
+//   // 🟢 Handle checkbox change
+//   const handleFilterChange = (value) => {
+//     setSelectedFilters(
+//       (prev) =>
+//         prev.includes(value)
+//           ? prev.filter((f) => f !== value) // remove if already selected
+//           : [...prev, value] // add new filter
+//     );
+//     setCurrentPage(1);
+//   };
+
+//   // 🟢 Filter logic
 //   const filteredData = SearchData.filter((data) => {
 //     const term = search.toLowerCase();
-
-//     // 🔹 1) Search bar filter
 //     const matchesSearch =
 //       data.name.toLowerCase().includes(term) ||
 //       data.phone.toLowerCase().includes(term) ||
 //       data.email.toLowerCase().includes(term);
 
-//     // 🔹 2) Radio filter
-//     let matchesRadio = true;
-//     if (selectedFilter === "email") matchesRadio = data.email;
-//     if (selectedFilter === "phone") matchesRadio = data.phone;
-//     if (selectedFilter === "name") matchesRadio = data.name;
-//     if (selectedFilter === "none") matchesRadio = false;
+//     if (selectedFilters.length === 0) return matchesSearch; // no filters selected → all show
 
-//     return matchesSearch && matchesRadio;
+//     // 🔹 Apply selected filters
+//     return (
+//       matchesSearch &&
+//       selectedFilters.some((filter) => {
+//         if (filter === "name") return data.name;
+//         if (filter === "email") return data.email;
+//         if (filter === "phone") return data.phone;
+//         if (filter === "science") return data.science;
+//         if (filter === "culture") return data.culture;
+//         if (filter === "technology") return data.technology;
+//         if (filter === "health") return data.health;
+//         if (filter === "business") return data.business;
+//         return false;
+//       })
+//     );
 //   });
 
 //   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
@@ -164,12 +71,6 @@
 //     setCurrentPage(pageNumber);
 //   };
 
-//   // 🟢 Handle radio filter change
-//   const handleFilterChange = (value) => {
-//     setSelectedFilter(value);
-//     setCurrentPage(1);
-//   };
-
 //   return (
 //     <div className="m-10 font-myFont">
 //       {/* Header */}
@@ -181,7 +82,9 @@
 //         </p>
 //       </div>
 
-//       {/* 🔲 Main Two-Column Layout */}
+//       <Amar />
+
+//       {/* 🔲 Layout */}
 //       <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 justify-center items-start max-w-6xl mx-auto">
 //         {/* 🟢 LEFT SIDE */}
 //         <div className="flex flex-col items-center w-full">
@@ -190,28 +93,33 @@
 //           </div>
 
 //           <div
-//             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs "
+//             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
 //             dir="rtl"
 //           >
-//             <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center ">
-//               ئاکامی گەڕان لە هەر کێڵگەیەکدا:
+//             <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
+//               دیاری کردنی جۆر:
 //             </h2>
-//             <div className="flex flex-col space-y-2 pt-3  ">
+
+//             {/* 🟢 Checkbox filters */}
+//             <div className="flex flex-col space-y-2 pt-3">
 //               {[
-//                 { label: "تەواوی کێڵگەکان", value: "all" },
-//                 { label: "کۆمەڵناسی", value: "name" },
-//                 { label: "پیشەیی", value: "email" },
-//                 { label: "عیلمی و فێرکاری", value: "phone" },
-//                 // { label: "No Filter", value: "none" },
+//                 { label: "کتێب", value: "name" },
+//                 { label: "گۆڤار", value: "name" },
+//                 { label: "نامە", value: "email" },
+//                 { label: "پەڕەقراف", value: "phone" },
+//                 { label: "فایل", value: "science" },
+//                 { label: "ڕۆژنامە", value: "culture" },
+//                 { label: "دەستنووس", value: "technology" },
+//                 { label: "فۆتۆ", value: "health" },
 //               ].map((item) => (
 //                 <label
 //                   key={item.value}
 //                   className="flex items-center gap-2 text-sm cursor-pointer hover:text-blue-600 transition"
 //                 >
 //                   <input
-//                     type="radio"
+//                     type="checkbox"
 //                     name="filter"
-//                     checked={selectedFilter === item.value}
+//                     checked={selectedFilters.includes(item.value)}
 //                     onChange={() => handleFilterChange(item.value)}
 //                     className="accent-blue-600 cursor-pointer"
 //                   />
@@ -220,9 +128,45 @@
 //               ))}
 //             </div>
 //           </div>
-          
+
+//           <div
+//             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
+//             dir="rtl"
+//           >
+//             <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
+//               فلتەربکە بەپێی کێڵگە:
+//             </h2>
+
+//             {/* 🟢 Checkbox filters */}
+//             <div className="flex flex-col space-y-2 pt-3">
+//               {[
+//                 { label: "تەواوی کێڵگەکان", value: "all" },
+//                 { label: "کۆمەڵناسی", value: "name" },
+//                 { label: "پیشەیی", value: "email" },
+//                 { label: "عیلمی و فێرکاری", value: "phone" },
+//                 { label: "زانستی", value: "science" },
+//                 { label: "کەلتوری", value: "culture" },
+//                 { label: "تەکنەلۆژی", value: "technology" },
+//                 { label: "تەندروستی", value: "health" },
+//                 { label: "بازرگانی", value: "business" },
+//               ].map((item) => (
+//                 <label
+//                   key={item.value}
+//                   className="flex items-center gap-2 text-sm cursor-pointer hover:text-blue-600 transition"
+//                 >
+//                   <input
+//                     type="checkbox"
+//                     name="filter"
+//                     checked={selectedFilters.includes(item.value)}
+//                     onChange={() => handleFilterChange(item.value)}
+//                     className="accent-blue-600 cursor-pointer"
+//                   />
+//                   <span>{item.label}</span>
+//                 </label>
+//               ))}
+//             </div>
+//           </div>
 //         </div>
-        
 
 //         {/* 🟢 RIGHT SIDE */}
 //         <div className="flex flex-col items-center w-full">
@@ -268,7 +212,7 @@
 
 //             {filteredData.length === 0 && (
 //               <div className="text-center text-gray-500 p-6">
-//                 No results found 🙁
+//                 هیچ ئەنجامێک نەدۆزرایەوە 🙁
 //               </div>
 //             )}
 //           </ul>
@@ -298,23 +242,27 @@
 // };
 
 // export default Serch;
-
-
-
-
-
 import React, { useState } from "react";
 import { SearchData } from "../SearchData";
 import Menu from "../components/Menu";
 import { useNavigate } from "react-router-dom";
-import { BookOpen } from "lucide-react";
-import Amar from "../pages/Amar"
+import {
+  BookOpen,
+  Newspaper,
+  FileText,
+  File,
+  PenSquare,
+  FileArchive,
+  Image as Photo,
+} from "lucide-react";
+import Amar from "../pages/Amar";
+
 const Serch = () => {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedFilters, setSelectedFilters] = useState([]); // 🟢 array of selected filters
+  const [selectedTypes, setSelectedTypes] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
   const navigate = useNavigate();
-
   const itemsPerPage = 10;
 
   const updateSearch = (e) => {
@@ -322,18 +270,7 @@ const Serch = () => {
     setCurrentPage(1);
   };
 
-  // 🟢 Handle checkbox change
-  const handleFilterChange = (value) => {
-    setSelectedFilters(
-      (prev) =>
-        prev.includes(value)
-          ? prev.filter((f) => f !== value) // remove if already selected
-          : [...prev, value] // add new filter
-    );
-    setCurrentPage(1);
-  };
-
-  // 🟢 Filter logic
+  // ✅ فلتەرکردن بە پێی هەردوو (جۆر + کێڵگە)
   const filteredData = SearchData.filter((data) => {
     const term = search.toLowerCase();
     const matchesSearch =
@@ -341,23 +278,14 @@ const Serch = () => {
       data.phone.toLowerCase().includes(term) ||
       data.email.toLowerCase().includes(term);
 
-    if (selectedFilters.length === 0) return matchesSearch; // no filters selected → all show
+    const matchesType =
+      selectedTypes.length === 0 || selectedTypes.includes(data.type);
 
-    // 🔹 Apply selected filters
-    return (
-      matchesSearch &&
-      selectedFilters.some((filter) => {
-        if (filter === "name") return data.name;
-        if (filter === "email") return data.email;
-        if (filter === "phone") return data.phone;
-        if (filter === "science") return data.science;
-        if (filter === "culture") return data.culture;
-        if (filter === "technology") return data.technology;
-        if (filter === "health") return data.health;
-        if (filter === "business") return data.business;
-        return false;
-      })
-    );
+    const matchesCategory =
+      selectedCategories.length === 0 ||
+      selectedCategories.includes(data.typessub);
+
+    return matchesSearch && matchesType && matchesCategory;
   });
 
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
@@ -367,17 +295,50 @@ const Serch = () => {
     startIndex + itemsPerPage
   );
 
-  const handleClick = (id) => {
-    navigate(`/details/${id}`);
+  const handleClick = (id) => navigate(`/details/${id}`);
+  const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
+
+  const types = [
+    { label: "کتێب", value: "book", icon: <BookOpen size={18} /> },
+    { label: "گۆڤار", value: "magazine", icon: <Newspaper size={18} /> },
+    { label: "نامە", value: "letter", icon: <FileText size={18} /> },
+    { label: "پەڕەگراف", value: "paragraph", icon: <File size={18} /> },
+    { label: "فۆتۆ", value: "photo", icon: <Photo size={18} /> },
+    { label: "ڕۆژنامە", value: "newspaper", icon: <Newspaper size={18} /> },
+    { label: "فایل", value: "file", icon: <FileArchive size={18} /> },
+    { label: "دەسنوس", value: "manuscript", icon: <PenSquare size={18} /> },
+  ];
+
+  const typessub = [
+    { labe2: "کۆمەڵناسی", value: "komal" },
+    { labe2: "عیلمی و فێرکاری", value: "3lmi" },
+    { labe2: "زانستی", value: "science" },
+    { labe2: "کەلتوری", value: "culture" },
+    { labe2: "تەکنەلۆژی", value: "technology" },
+    { labe2: "تەندروستی", value: "health" },
+    { labe2: "بازرگانی", value: "business" },
+    { labe2: "پیشەیی", value: "peshae" },
+  ];
+
+  const toggleType = (value) => {
+    setSelectedTypes((prev) =>
+      prev.includes(value)
+        ? prev.filter((type) => type !== value)
+        : [...prev, value]
+    );
   };
 
-  const handlePageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
+  const toggleCategory = (value) => {
+    setSelectedCategories((prev) =>
+      prev.includes(value)
+        ? prev.filter((cat) => cat !== value)
+        : [...prev, value]
+    );
   };
 
   return (
     <div className="m-10 font-myFont">
-      {/* Header */}
+      {/* سەرپەڕ */}
       <div className="mt-5 cursor-default text-center">
         <h1 className="text-4xl font-semibold">Latest Blog</h1>
         <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
@@ -386,76 +347,83 @@ const Serch = () => {
         </p>
       </div>
 
+      <Amar />
 
-
-
-<Amar/>
-
-
-
-
-
-
-      {/* 🔲 Layout */}
       <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 justify-center items-start max-w-6xl mx-auto">
-        {/* 🟢 LEFT SIDE */}
+        {/* لای چەپ */}
         <div className="flex flex-col items-center w-full">
           <div className="mb-6">
             <Menu />
           </div>
 
+          {/* ✅ چێکبۆکسەکانی جۆر */}
           <div
-            className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs"
+            className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-sm mt-6"
             dir="rtl"
           >
-            <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
-              فلتەربکە بەپێی کێڵگە:
+            <h2 className="text-sm font-semibold text-gray-700 mb-3 text-center">
+              دیاری کردنی جۆر:
             </h2>
 
-            {/* 🟢 Checkbox filters */}
-            <div className="flex flex-col space-y-2 pt-3">
-              {[
-                { label: "تەواوی کێڵگەکان", value: "all" },
-                { label: "کۆمەڵناسی", value: "name" },
-                { label: "پیشەیی", value: "email" },
-                { label: "عیلمی و فێرکاری", value: "phone" },
-                { label: "زانستی", value: "science" },
-                { label: "کەلتوری", value: "culture" },
-                { label: "تەکنەلۆژی", value: "technology" },
-                { label: "تەندروستی", value: "health" },
-                { label: "بازرگانی", value: "business" },
-              ].map((item) => (
+            <div className="grid grid-cols-3 gap-2 pt-3 text-sm">
+              {types.map((item) => (
                 <label
                   key={item.value}
-                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-blue-600 transition"
+                  className={`flex items-center gap-1 cursor-pointer p-2 rounded-md transition ${
+                    selectedTypes.includes(item.value)
+                      ? "bg-blue-100 text-blue-700"
+                      : "hover:bg-gray-100"
+                  }`}
                 >
                   <input
                     type="checkbox"
-                    name="filter"
-                    checked={selectedFilters.includes(item.value)}
-                    onChange={() => handleFilterChange(item.value)}
+                    checked={selectedTypes.includes(item.value)}
+                    onChange={() => toggleType(item.value)}
                     className="accent-blue-600 cursor-pointer"
                   />
+                  {item.icon}
                   <span>{item.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* ✅ چێکبۆکسەکانی کێڵگەکان */}
+          <div
+            className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
+            dir="rtl"
+          >
+            <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
+              جۆری بابەت:
+            </h2>
+
+            <div className="flex flex-col space-y-2 pt-3">
+              {typessub.map((item) => (
+                <label
+                  key={item.value}
+                  className={`flex items-center gap-2 text-sm cursor-pointer p-2 rounded-md transition ${
+                    selectedCategories.includes(item.value)
+                      ? "bg-blue-100 text-blue-700"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedCategories.includes(item.value)}
+                    onChange={() => toggleCategory(item.value)}
+                    className="accent-blue-600 cursor-pointer"
+                  />
+                  <span>{item.labe2}</span>
                 </label>
               ))}
             </div>
           </div>
         </div>
 
-        {/* 🟢 RIGHT SIDE */}
+        {/* لای راست */}
         <div className="flex flex-col items-center w-full">
-          {/* Search bar */}
+          {/* نوسینی گەڕان */}
           <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden w-full max-w-md mb-6">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 30 30"
-              fill="#6B7280"
-            >
-              <path d="M13 3C7.489 3 3 7.489 3 13s4.489 10 10 10a9.95 9.95 0 0 0 6.322-2.264l5.971 5.971a1 1 0 1 0 1.414-1.414l-5.97-5.97A9.95 9.95 0 0 0 23 13c0-5.511-4.489-10-10-10m0 2c4.43 0 8 3.57 8 8s-3.57 8-8 8-8-3.57-8-8 3.57-8 8-8" />
-            </svg>
             <input
               type="text"
               className="w-full h-full outline-none text-sm text-gray-500"
@@ -464,7 +432,7 @@ const Serch = () => {
             />
           </div>
 
-          {/* Book list */}
+          {/* لیستی داتا */}
           <ul className="bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
             {currentItems.map((data, index) => (
               <li
@@ -473,8 +441,16 @@ const Serch = () => {
                 className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 hover:bg-gray-50 transition cursor-pointer"
               >
                 <div className="text-blue-600">
-                  <BookOpen size={22} />
+                  {data.type === "book" && <BookOpen size={22} />}
+                  {data.type === "magazine" && <Newspaper size={22} />}
+                  {data.type === "letter" && <FileText size={22} />}
+                  {data.type === "paragraph" && <File size={22} />}
+                  {data.type === "photo" && <Photo size={22} />}
+                  {data.type === "newspaper" && <Newspaper size={22} />}
+                  {data.type === "manuscript" && <PenSquare size={22} />}
+                  {data.type === "file" && <FileArchive size={22} />}
                 </div>
+
                 <div className="text-left">
                   <div className="font-semibold text-gray-800">{data.name}</div>
                   <div className="text-xs uppercase font-semibold text-gray-500">
@@ -491,25 +467,6 @@ const Serch = () => {
               </div>
             )}
           </ul>
-
-          {/* Pagination */}
-          {filteredData.length > itemsPerPage && (
-            <div className="flex justify-center items-center mt-8 space-x-2">
-              {Array.from({ length: totalPages }, (_, index) => (
-                <button
-                  key={index + 1}
-                  onClick={() => handlePageChange(index + 1)}
-                  className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    currentPage === index + 1
-                      ? "bg-blue-600 text-white"
-                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                  }`}
-                >
-                  {index + 1}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </div>
