@@ -1,247 +1,4 @@
 
-// import React, { useState } from "react";
-// import { SearchData } from "../SearchData";
-// import Menu from "../components/Menu";
-// import { useNavigate } from "react-router-dom";
-// import { BookOpen } from "lucide-react";
-// import Amar from "../pages/Amar"
-// const Serch = () => {
-//   const [search, setSearch] = useState("");
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const [selectedFilters, setSelectedFilters] = useState([]); // 🟢 array of selected filters
-//   const navigate = useNavigate();
-
-//   const itemsPerPage = 10;
-
-//   const updateSearch = (e) => {
-//     setSearch(e.target.value);
-//     setCurrentPage(1);
-//   };
-
-//   // 🟢 Handle checkbox change
-//   const handleFilterChange = (value) => {
-//     setSelectedFilters(
-//       (prev) =>
-//         prev.includes(value)
-//           ? prev.filter((f) => f !== value) // remove if already selected
-//           : [...prev, value] // add new filter
-//     );
-//     setCurrentPage(1);
-//   };
-
-//   // 🟢 Filter logic
-//   const filteredData = SearchData.filter((data) => {
-//     const term = search.toLowerCase();
-//     const matchesSearch =
-//       data.name.toLowerCase().includes(term) ||
-//       data.phone.toLowerCase().includes(term) ||
-//       data.email.toLowerCase().includes(term);
-
-//     if (selectedFilters.length === 0) return matchesSearch; // no filters selected → all show
-
-//     // 🔹 Apply selected filters
-//     return (
-//       matchesSearch &&
-//       selectedFilters.some((filter) => {
-//         if (filter === "name") return data.name;
-//         if (filter === "email") return data.email;
-//         if (filter === "phone") return data.phone;
-//         if (filter === "science") return data.science;
-//         if (filter === "culture") return data.culture;
-//         if (filter === "technology") return data.technology;
-//         if (filter === "health") return data.health;
-//         if (filter === "business") return data.business;
-//         return false;
-//       })
-//     );
-//   });
-
-//   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-//   const startIndex = (currentPage - 1) * itemsPerPage;
-//   const currentItems = filteredData.slice(
-//     startIndex,
-//     startIndex + itemsPerPage
-//   );
-
-//   const handleClick = (id) => {
-//     navigate(`/details/${id}`);
-//   };
-
-//   const handlePageChange = (pageNumber) => {
-//     setCurrentPage(pageNumber);
-//   };
-
-//   return (
-//     <div className="m-10 font-myFont">
-//       {/* Header */}
-//       <div className="mt-5 cursor-default text-center">
-//         <h1 className="text-4xl font-semibold">Latest Blog</h1>
-//         <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
-//           Stay ahead of the curve with fresh content on code,
-//           <br /> design, startups, and everything in between.
-//         </p>
-//       </div>
-
-//       <Amar />
-
-//       {/* 🔲 Layout */}
-//       <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 justify-center items-start max-w-6xl mx-auto">
-//         {/* 🟢 LEFT SIDE */}
-//         <div className="flex flex-col items-center w-full">
-//           <div className="mb-6">
-//             <Menu />
-//           </div>
-
-//           <div
-//             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
-//             dir="rtl"
-//           >
-//             <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
-//               دیاری کردنی جۆر:
-//             </h2>
-
-//             {/* 🟢 Checkbox filters */}
-//             <div className="flex flex-col space-y-2 pt-3">
-//               {[
-//                 { label: "کتێب", value: "name" },
-//                 { label: "گۆڤار", value: "name" },
-//                 { label: "نامە", value: "email" },
-//                 { label: "پەڕەقراف", value: "phone" },
-//                 { label: "فایل", value: "science" },
-//                 { label: "ڕۆژنامە", value: "culture" },
-//                 { label: "دەستنووس", value: "technology" },
-//                 { label: "فۆتۆ", value: "health" },
-//               ].map((item) => (
-//                 <label
-//                   key={item.value}
-//                   className="flex items-center gap-2 text-sm cursor-pointer hover:text-blue-600 transition"
-//                 >
-//                   <input
-//                     type="checkbox"
-//                     name="filter"
-//                     checked={selectedFilters.includes(item.value)}
-//                     onChange={() => handleFilterChange(item.value)}
-//                     className="accent-blue-600 cursor-pointer"
-//                   />
-//                   <span>{item.label}</span>
-//                 </label>
-//               ))}
-//             </div>
-//           </div>
-
-//           <div
-//             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
-//             dir="rtl"
-//           >
-//             <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
-//               فلتەربکە بەپێی کێڵگە:
-//             </h2>
-
-//             {/* 🟢 Checkbox filters */}
-//             <div className="flex flex-col space-y-2 pt-3">
-//               {[
-//                 { label: "تەواوی کێڵگەکان", value: "all" },
-//                 { label: "کۆمەڵناسی", value: "name" },
-//                 { label: "پیشەیی", value: "email" },
-//                 { label: "عیلمی و فێرکاری", value: "phone" },
-//                 { label: "زانستی", value: "science" },
-//                 { label: "کەلتوری", value: "culture" },
-//                 { label: "تەکنەلۆژی", value: "technology" },
-//                 { label: "تەندروستی", value: "health" },
-//                 { label: "بازرگانی", value: "business" },
-//               ].map((item) => (
-//                 <label
-//                   key={item.value}
-//                   className="flex items-center gap-2 text-sm cursor-pointer hover:text-blue-600 transition"
-//                 >
-//                   <input
-//                     type="checkbox"
-//                     name="filter"
-//                     checked={selectedFilters.includes(item.value)}
-//                     onChange={() => handleFilterChange(item.value)}
-//                     className="accent-blue-600 cursor-pointer"
-//                   />
-//                   <span>{item.label}</span>
-//                 </label>
-//               ))}
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* 🟢 RIGHT SIDE */}
-//         <div className="flex flex-col items-center w-full">
-//           {/* Search bar */}
-//           <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden w-full max-w-md mb-6">
-//             <svg
-//               xmlns="http://www.w3.org/2000/svg"
-//               width="20"
-//               height="20"
-//               viewBox="0 0 30 30"
-//               fill="#6B7280"
-//             >
-//               <path d="M13 3C7.489 3 3 7.489 3 13s4.489 10 10 10a9.95 9.95 0 0 0 6.322-2.264l5.971 5.971a1 1 0 1 0 1.414-1.414l-5.97-5.97A9.95 9.95 0 0 0 23 13c0-5.511-4.489-10-10-10m0 2c4.43 0 8 3.57 8 8s-3.57 8-8 8-8-3.57-8-8 3.57-8 8-8" />
-//             </svg>
-//             <input
-//               type="text"
-//               className="w-full h-full outline-none text-sm text-gray-500"
-//               placeholder="Search Here ..."
-//               onChange={updateSearch}
-//             />
-//           </div>
-
-//           {/* Book list */}
-//           <ul className="bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-3xl">
-//             {currentItems.map((data, index) => (
-//               <li
-//                 key={index}
-//                 onClick={() => handleClick(data.id)}
-//                 className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 hover:bg-gray-50 transition cursor-pointer"
-//               >
-//                 <div className="text-blue-600">
-//                   <BookOpen size={22} />
-//                 </div>
-//                 <div className="text-left">
-//                   <div className="font-semibold text-gray-800">{data.name}</div>
-//                   <div className="text-xs uppercase font-semibold text-gray-500">
-//                     {data.email}
-//                   </div>
-//                   <div className="text-xs text-gray-400">{data.phone}</div>
-//                 </div>
-//               </li>
-//             ))}
-
-//             {filteredData.length === 0 && (
-//               <div className="text-center text-gray-500 p-6">
-//                 هیچ ئەنجامێک نەدۆزرایەوە 🙁
-//               </div>
-//             )}
-//           </ul>
-
-//           {/* Pagination */}
-//           {filteredData.length > itemsPerPage && (
-//             <div className="flex justify-center items-center mt-8 space-x-2">
-//               {Array.from({ length: totalPages }, (_, index) => (
-//                 <button
-//                   key={index + 1}
-//                   onClick={() => handlePageChange(index + 1)}
-//                   className={`px-3 py-1 rounded-full text-sm font-medium ${
-//                     currentPage === index + 1
-//                       ? "bg-blue-600 text-white"
-//                       : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-//                   }`}
-//                 >
-//                   {index + 1}
-//                 </button>
-//               ))}
-//             </div>
-//           )}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Serch;
 import React, { useState } from "react";
 import { SearchData } from "../SearchData";
 import Menu from "../components/Menu";
@@ -310,14 +67,14 @@ const Serch = () => {
   ];
 
   const typessub = [
-    { labe2: "کۆمەڵناسی", value: "komal" },
-    { labe2: "عیلمی و فێرکاری", value: "3lmi" },
-    { labe2: "زانستی", value: "science" },
-    { labe2: "کەلتوری", value: "culture" },
-    { labe2: "تەکنەلۆژی", value: "technology" },
-    { labe2: "تەندروستی", value: "health" },
-    { labe2: "بازرگانی", value: "business" },
-    { labe2: "پیشەیی", value: "peshae" },
+    { labe2: "کۆمەڵناسی", value: "کۆمەڵناسی" },
+    { labe2: "زانستی", value: "زانستی" },
+    { labe2: "کەلتوری", value: "کەلتوری" },
+    { labe2: "تەکنەلۆژی", value: "تەکنەلۆژی" },
+    { labe2: "تەندروستی", value: "تەندروستی" },
+    { labe2: "بازرگانی", value: "بازرگانی" },
+    { labe2: "پیشەیی", value: "پیشەیی" },
+    { labe2: "عیلمی و فێرکاری", value: "عیلمی و فێرکاری" },
   ];
 
   const toggleType = (value) => {
@@ -393,15 +150,15 @@ const Serch = () => {
             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
             dir="rtl"
           >
-            <h2 className="text-sm font-semibold text-gray-700 mb-2 text-center">
+            <h2 className="text-sm font-semibold text-gray-700 mb-3 text-center">
               جۆری بابەت:
             </h2>
 
-            <div className="flex flex-col space-y-2 pt-3">
+            <div className="grid grid-cols-3 gap-2 pt-3 text-sm">
               {typessub.map((item) => (
                 <label
                   key={item.value}
-                  className={`flex items-center gap-2 text-sm cursor-pointer p-2 rounded-md transition ${
+                  className={`flex items-center gap-1 cursor-pointer p-2 rounded-md transition ${
                     selectedCategories.includes(item.value)
                       ? "bg-blue-100 text-blue-700"
                       : "hover:bg-gray-100"
@@ -423,11 +180,14 @@ const Serch = () => {
         {/* لای راست */}
         <div className="flex flex-col items-center w-full">
           {/* نوسینی گەڕان */}
-          <div className="flex items-center border pl-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden w-full max-w-md mb-6">
+          <div
+            className="flex items-center border pr-4 gap-2 bg-white border-gray-500/30 h-[46px] rounded-full overflow-hidden w-full max-w-md mb-6"
+            dir="rtl"
+          >
             <input
               type="text"
-              className="w-full h-full outline-none text-sm text-gray-500"
-              placeholder="Search Here ..."
+              className="w-full h-full outline-none text-sm text-gray-500 pr-3"
+              placeholder=" 🔍 گەڕان ..."
               onChange={updateSearch}
             />
           </div>
@@ -454,7 +214,7 @@ const Serch = () => {
                 <div className="text-left">
                   <div className="font-semibold text-gray-800">{data.name}</div>
                   <div className="text-xs uppercase font-semibold text-gray-500">
-                    {data.email}
+                    {data.typessub}
                   </div>
                   <div className="text-xs text-gray-400">{data.phone}</div>
                 </div>

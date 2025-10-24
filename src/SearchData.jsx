@@ -6,7 +6,7 @@ export const SearchData = [
     email: "book1@example.com",
     phone: "07501000001",
     type: "book",
-    typessub: "komal",
+    typessub: "کۆمەڵناسی",
   },
   {
     id: 2,
@@ -14,7 +14,7 @@ export const SearchData = [
     email: "book2@example.com",
     phone: "07501000002",
     type: "book",
-    typessub: "komal",
+    typessub: "کۆمەڵناسی",
   },
   {
     id: 3,
@@ -22,7 +22,7 @@ export const SearchData = [
     email: "book3@example.com",
     phone: "07501000003",
     type: "book",
-    typessub: "komal",
+    typessub: "کۆمەڵناسی",
   },
   {
     id: 4,
@@ -30,7 +30,7 @@ export const SearchData = [
     email: "book4@example.com",
     phone: "07501000004",
     type: "book",
-    typessub: "3lmi",
+    typessub: "عیلمی و فێرکاری",
   },
   {
     id: 5,
@@ -38,7 +38,7 @@ export const SearchData = [
     email: "book5@example.com",
     phone: "07501000005",
     type: "book",
-    typessub: "3lmi",
+    typessub: "عیلمی و فێرکاری",
   },
 
   // 🟩 گۆڤار
@@ -48,7 +48,7 @@ export const SearchData = [
     email: "mag1@example.com",
     phone: "07502000001",
     type: "magazine",
-    typessub: "business",
+    typessub: "بازرگانی",
   },
   {
     id: 7,
@@ -56,7 +56,7 @@ export const SearchData = [
     email: "mag2@example.com",
     phone: "07502000002",
     type: "magazine",
-    typessub: "komal",
+    typessub: "کۆمەڵناسی",
   },
   {
     id: 8,
@@ -64,7 +64,7 @@ export const SearchData = [
     email: "mag3@example.com",
     phone: "07502000003",
     type: "magazine",
-    typessub: "komal",
+    typessub: "کۆمەڵناسی",
   },
   {
     id: 9,
@@ -79,7 +79,7 @@ export const SearchData = [
     email: "mag5@example.com",
     phone: "07502000005",
     type: "magazine",
-    typessub: "3lmi",
+    typessub: "عیلمی و فێرکاری",
   },
 
   // 🟨 نامە
@@ -89,7 +89,7 @@ export const SearchData = [
     email: "letter1@example.com",
     phone: "07503000001",
     type: "letter",
-    typessub: "3lmi",
+    typessub: "عیلمی و فێرکاری",
   },
   {
     id: 12,
@@ -97,7 +97,7 @@ export const SearchData = [
     email: "letter2@example.com",
     phone: "07503000002",
     type: "letter",
-    typessub: "science",
+    typessub: "زانستی",
   },
   {
     id: 13,
@@ -105,7 +105,7 @@ export const SearchData = [
     email: "letter3@example.com",
     phone: "07503000003",
     type: "letter",
-    typessub: "science",
+    typessub: "زانستی",
   },
   {
     id: 14,
@@ -113,7 +113,7 @@ export const SearchData = [
     email: "letter4@example.com",
     phone: "07503000004",
     type: "letter",
-    typessub: "business",
+    typessub: "بازرگانی",
   },
   {
     id: 15,
@@ -121,7 +121,7 @@ export const SearchData = [
     email: "letter5@example.com",
     phone: "07503000005",
     type: "letter",
-    typessub: "business",
+    typessub: "بازرگانی",
   },
 
   // 🟥 پەڕەگراف
@@ -131,7 +131,7 @@ export const SearchData = [
     email: "para1@example.com",
     phone: "07504000001",
     type: "paragraph",
-    typessub: "culture",
+    typessub: "کەلتوری",
   },
   {
     id: 17,
@@ -139,7 +139,7 @@ export const SearchData = [
     email: "para2@example.com",
     phone: "07504000002",
     type: "paragraph",
-    typessub: "culture",
+    typessub: "کەلتوری",
   },
   {
     id: 18,
@@ -161,7 +161,7 @@ export const SearchData = [
     email: "para5@example.com",
     phone: "07504000005",
     type: "paragraph",
-    typessub: "culture",
+    typessub: "کەلتوری",
   },
 
   // 🟪 فۆتۆ
@@ -179,7 +179,7 @@ export const SearchData = [
     email: "photo2@example.com",
     phone: "07505000002",
     type: "photo",
-    typessub: "culture",
+    typessub: "کەلتوری",
   },
   {
     id: 23,
@@ -187,7 +187,7 @@ export const SearchData = [
     email: "photo3@example.com",
     phone: "07505000003",
     type: "photo",
-    typessub: "technology",
+    typessub: "تەکنەلۆژی",
   },
   {
     id: 24,
@@ -195,7 +195,7 @@ export const SearchData = [
     email: "photo4@example.com",
     phone: "07505000004",
     type: "photo",
-    typessub: "technology",
+    typessub: "تەکنەلۆژی",
   },
   {
     id: 25,
@@ -203,7 +203,7 @@ export const SearchData = [
     email: "photo5@example.com",
     phone: "07505000005",
     type: "photo",
-    typessub: "technology",
+    typessub: "تەکنەلۆژی",
   },
   // 🟫 ڕۆژنامە
   {
@@ -212,7 +212,7 @@ export const SearchData = [
     email: "news1@example.com",
     phone: "07506000001",
     type: "newspaper",
-    typessub: "health",
+    typessub: "تەندروستی",
   },
   {
     id: 27,
@@ -220,7 +220,7 @@ export const SearchData = [
     email: "news2@example.com",
     phone: "07506000002",
     type: "newspaper",
-    typessub: "technology",
+    typessub: "تەکنەلۆژی",
   },
   {
     id: 28,
@@ -228,7 +228,7 @@ export const SearchData = [
     email: "news3@example.com",
     phone: "07506000003",
     type: "newspaper",
-    typessub: "science",
+    typessub: "زانستی",
   },
   {
     id: 29,
@@ -236,7 +236,7 @@ export const SearchData = [
     email: "news4@example.com",
     phone: "07506000004",
     type: "newspaper",
-    typessub: "technology",
+    typessub: "تەکنەلۆژی",
   },
   {
     id: 30,
@@ -244,7 +244,7 @@ export const SearchData = [
     email: "news5@example.com",
     phone: "07506000005",
     type: "newspaper",
-    typessub: "science",
+    typessub: "زانستی",
   },
 
   // 🟧 دەستنووس
@@ -254,7 +254,7 @@ export const SearchData = [
     email: "manu1@example.com",
     phone: "07507000001",
     type: "manuscript",
-    typessub: "science",
+    typessub: "زانستی",
   },
   {
     id: 32,
@@ -262,7 +262,7 @@ export const SearchData = [
     email: "manu2@example.com",
     phone: "07507000002",
     type: "manuscript",
-    typessub: "peshae",
+    typessub: "پیشەیی",
   },
   {
     id: 33,
@@ -270,7 +270,7 @@ export const SearchData = [
     email: "manu3@example.com",
     phone: "07507000003",
     type: "manuscript",
-    typessub: "peshae",
+    typessub: "پیشەیی",
   },
   {
     id: 34,
@@ -278,7 +278,7 @@ export const SearchData = [
     email: "manu4@example.com",
     phone: "07507000004",
     type: "manuscript",
-    typessub: "peshae",
+    typessub: "پیشەیی",
   },
   {
     id: 35,
@@ -286,7 +286,7 @@ export const SearchData = [
     email: "manu5@example.com",
     phone: "07507000005",
     type: "manuscript",
-    typessub: "peshae",
+    typessub: "پیشەیی",
   },
 
   // 🟦 فایل
@@ -296,7 +296,7 @@ export const SearchData = [
     email: "file1@example.com",
     phone: "07508000001",
     type: "file",
-    typessub: "health",
+    typessub: "تەندروستی",
   },
   {
     id: 37,
@@ -304,7 +304,7 @@ export const SearchData = [
     email: "file2@example.com",
     phone: "07508000002",
     type: "file",
-    typessub: "health",
+    typessub: "تەندروستی",
   },
   {
     id: 38,
@@ -312,7 +312,7 @@ export const SearchData = [
     email: "file3@example.com",
     phone: "07508000003",
     type: "file",
-    typessub: "health",
+    typessub: "تەندروستی",
   },
   {
     id: 39,
@@ -320,7 +320,7 @@ export const SearchData = [
     email: "file4@example.com",
     phone: "07508000004",
     type: "file",
-    typessub: "culture",
+    typessub: "کەلتوری",
   },
   {
     id: 40,
@@ -328,7 +328,7 @@ export const SearchData = [
     email: "file5@example.com",
     phone: "07508000005",
     type: "file",
-    typessub: "culture",
+    typessub: "کەلتوری",
   },
 ];
 
