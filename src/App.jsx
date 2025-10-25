@@ -27,6 +27,8 @@ import Letters from "./pages/Letters";
 import Magazines from "./pages/Magazines";
 import Journals from "./pages/Journals";
 import AddData from "./pages/AddData";
+import Details from "./pages/Details";
+
 const App = () => {
   return (
     <div className="font-myFont">
@@ -56,7 +58,7 @@ const App = () => {
           <Route path="/Magazines" element={<Magazines />} />
           <Route path="/Journals" element={<Journals />} />
           <Route path="/AddData" element={<AddData />} />
-
+          <Route path="/details/:id" element={<Details />} />
           <Route path="*" element={<P404 />} />
         </Routes>
       </BrowserRouter>
