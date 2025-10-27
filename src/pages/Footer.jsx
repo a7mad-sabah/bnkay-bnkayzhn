@@ -7,7 +7,7 @@ const Footer = () => {
      
         <aside>
           <p className='font-sans' >
-            Copyright © {new Date().getFullYear()} - 
+            Copyright © {new Date().getFullYear()} - Bnkai Zhin
           </p>
         </aside>
       </footer>
