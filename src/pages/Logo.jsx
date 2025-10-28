@@ -1,16 +1,30 @@
-import React from 'react'
+import React from "react";
+import logo from "../assets/logo.png";
+import { useNavigate } from "react-router-dom";
 
 const Logo = () => {
+  const navigate = useNavigate();
+
+  const goHome = () => {
+    navigate("/"); // دەچێتە لاپەڕەی سەرەکی
+  };
+
   return (
-    <div className=' flex justify-center items-center pt-10'>
-      <a href="D:\بنکەی ژین\my-project\src\pages\Home.jsx">
+    <div className="flex flex-col justify-center items-center pt-8 space-y-2">
+      <button onClick={goHome}>
         <img
-          src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/dummyLogo/prebuiltuiDummyLogo.svg"
+          src={logo}
           alt="Logo"
+          className="w-22 h-22 cursor-pointer hover:scale-105 transition-transform duration-300"
         />
-      </a>
+      </button>
+      {/* <p className="text-xs text-slate-500 font-medium tracking-wide">
+        ژین – بنکەی زانست و فێرکاری
+      </p> */}
+      <p className="text-xs text-neutral-800 font-medium tracking-wide">
+بنکەی بەڵگاندن و لێکۆڵینەوەی ژین       </p>
     </div>
   );
-}
+};
 
-export default Logo
+export default Logo;

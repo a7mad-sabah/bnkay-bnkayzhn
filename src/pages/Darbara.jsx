@@ -1,69 +1,75 @@
-import React from 'react'
+import React from "react";
 
 const Darbara = () => {
-  return (
-    <div className="mt-10 font-myFont">
-      <style>{`
-               
-                * {
-                    font-family: 'myFont', sans-serif;
-                }
-            `}</style>
+return (
+  <div className="mt-10 font-myFont text-gray-800">
+    <style>{`
+      * {
+        font-family: 'myFont', sans-serif;
+      }
+    `}</style>
 
-      <h1 className="text-3xl font-semibold text-center mx-auto">
-        Our Latest Creations
+    {/* سەردێڕ */}
+    <div className="text-center">
+      <h1 className="text-4xl font-bold mb-3 text-indigo-700">
+        دەربارەی کتێبخانەکەمان
       </h1>
-      <p className="text-sm text-slate-500 text-center mt-2 max-w-lg mx-auto">
-        A visual collection of our most recent works - each piece crafted with
-        intention, emotion, and style.
+      <p className="text-slate-500 max-w-2xl mx-auto">
+        کتێبخانەکەمان شوێنێکە بۆ خوێندن، پەیوەندیکردن و پەرەسەندنی زانست و
+        فەرھەنگ. ئێمە هەوڵ دەدەین کتێب و زانیاری بگەیەنین بۆ هەموو کەسێک بە
+        ئاسانترین ڕێگا.
       </p>
-
-      <div className="flex items-center gap-6 h-[400px] w-full max-w-5xl mt-10 mx-auto">
-        <div className="relative group flex-grow transition-all w-56 h-[400px] duration-500 hover:w-full">
-          <img
-            className="h-full w-full object-cover object-center"
-            src="https://images.unsplash.com/photo-1543269865-0a740d43b90c?q=80&w=800&h=400&auto=format&fit=crop"
-            alt="image"
-          />
-          <div className="absolute inset-0 flex flex-col justify-end p-10 text-white bg-black/50 opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <h1 className="text-3xl">Prompt engineers</h1>
-            <p className="text-sm">
-              Bridging the gap between human intent and machine understanding
-              through expert prompt design.
-            </p>
-          </div>
-        </div>
-        <div className="relative group flex-grow transition-all w-56 h-[400px] duration-500 hover:w-full">
-          <img
-            className="h-full w-full object-cover object-right"
-            src="https://images.unsplash.com/photo-1714976326351-0ecf0244f0fc?q=80&w=800&h=400&auto=format&fit=crop"
-            alt="image"
-          />
-          <div className="absolute inset-0 flex flex-col justify-end p-10 text-white bg-black/50 opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <h1 className="text-3xl">Data scientists</h1>
-            <p className="text-sm">
-              Bridging the gap between human intent and machine understanding
-              through expert prompt design.
-            </p>
-          </div>
-        </div>
-        <div className="relative group flex-grow transition-all w-56 h-[400px] duration-500 hover:w-full">
-          <img
-            className="h-full w-full object-cover object-center"
-            src="https://images.unsplash.com/photo-1736220690062-79e12ca75262?q=80&w=800&h=400&auto=format&fit=crop"
-            alt="image"
-          />
-          <div className="absolute inset-0 flex flex-col justify-end p-10 text-white bg-black/50 opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <h1 className="text-3xl">Software engineers</h1>
-            <p className="text-sm">
-              Bridging the gap between human intent and machine understanding
-              through expert prompt design.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
-  );
-}
 
-export default Darbara
+    {/* بەشە ڤیزووالەکان */}
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-10 max-w-6xl mx-auto px-4">
+      {/* کارتەکان */}
+      {[
+        {
+          title: "دۆزینەوەی کتێب",
+          desc: "بە سیستەمی گەشەی‌پێدراوی دۆزینەوە، دەتوانیت کتێبەکانی دڵخوازت بە خێرایی بدۆزیتەوە لە ناو کتێبخانە.",
+          img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=800&auto=format&fit=crop",
+        },
+        {
+          title: "پارێزگاری لە کتێب و ڕۆژنامەکان",
+          desc: "کتێبخانەکەمان بە سیستەمە نوێیەکان پارێزگاری دەکات لە کتێب و ڕۆژنامەی کۆن بۆ هەڵگرتنی مێژووی فەرھەنگی و زانستی.",
+          img: "https://images.unsplash.com/photo-1581091215367-59ab6b748184?q=80&w=800&auto=format&fit=crop",
+        },
+        {
+          title: "خزمەتگوزاری کتێبخانەکان",
+          desc: "ئێمە پێشکەشکاری چەندین خزمەتین بۆ خوێنەر و ڕووناکبیری کوردی، وەک نیشاندانی کتێب، خوێندنەوەی ڕوژانە و پەیوەندیکردن بە کتێبخانە دیجیتاڵیەکان.",
+          img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=800&auto=format&fit=crop",
+        },
+      ].map((item, index) => (
+        <div
+          key={index}
+          className="relative group transition-all duration-500 hover:scale-105 rounded-2xl overflow-hidden shadow-lg"
+        >
+          <img
+            className="w-full h-80 object-cover object-center"
+            src={item.img}
+            alt={item.title}
+          />
+          <div className="absolute inset-0 flex flex-col justify-end p-8 text-white bg-gradient-to-t from-black/70 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500">
+            <h1 className="text-2xl font-semibold">{item.title}</h1>
+            <p className="text-sm mt-2">{item.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {/* بەشی ئەنجام */}
+    <div className="max-w-3xl mx-auto text-center mt-12 mb-16">
+      <h2 className="text-2xl font-semibold text-indigo-700 mb-3">
+        دەرئەنجامی ئێمە
+      </h2>
+      <p className="text-slate-600 leading-relaxed">
+        ئەرمانجی ئێمە پاراستنی فەرھەنگ و زانستە کوردییەکانە، و بەرهەم هێنانی
+        فێرکاری و خوێندنەوەی دیجیتاڵی بۆ هەموو کەسێک.
+      </p>
+    </div>
+  </div>
+);
+};
+
+export default Darbara;
