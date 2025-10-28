@@ -7,10 +7,10 @@ const ChalakiDetails = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50 py-14 px-6" dir="rtl">
+    <div className="min-h-screen bg-gray-50 py-14 px-6" >
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 mb-6"
+        className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 mb-6 ml-100"
       >
         <ArrowLeft size={18} />
         گەڕانەوە

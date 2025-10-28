@@ -2,14 +2,14 @@ import React, { useState } from "react";
 
 const SimpleTabs = () => {
   const tabs = [
+    { label: "کتێب" },
+    { label: "ڕۆژنامە" },
+    { label: "نامە" },
+    { label: "گۆڤار" },
+    { label: "فایل" },
+    { label: "فۆتۆ" },
     { label: "پەرەگراف" },
     { label: "دەستنووس" },
-    { label: "فۆتۆ" },
-    { label: "فایل" },
-    { label: "گۆڤار" },
-    { label: "نامە" },
-    { label: "ڕۆژنامە" },
-    { label: "کتێب" },
   ];
 
   const [activeTab, setActiveTab] = useState(0);
@@ -32,8 +32,18 @@ const SimpleTabs = () => {
   };
 
   const handleSubmit = (tabKey) => {
-    console.log("📦 Data for", tabKey, formData[tabKey]);
-    alert(`زانیاری ${tabKey} بەسەرکەوتوویی نێردرا!`);
+    const fields = formData[tabKey];
+    const emptyField = Object.values(fields).some(
+      (v) => v === "" || v === null
+    );
+
+    if (emptyField) {
+      alert("⚠️ تکایە بۆشاییەکان پڕبکەرەوە!");
+      return;
+    }
+
+    console.log("📦 Data for", tabKey, fields);
+    alert(`✅ زانیاری ${tabKey} بەسەرکەوتوویی نێردرا!`);
   };
 
   const renderForm = () => {
