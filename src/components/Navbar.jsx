@@ -1,6 +1,3 @@
-
-
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -29,7 +26,7 @@ const Navbar = () => {
     document.documentElement.dir =
       lang.code === "ar" || lang.code === "fa" || lang.code === "ku"
         ? "ltr"
-        : "ltr";
+        : "rtl";
   };
 
   // ------------------------------

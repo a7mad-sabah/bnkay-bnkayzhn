@@ -6,7 +6,16 @@
   "stats": "الإحصائيات",
   "library": "المكتبة",
   "activity": "الأنشطة",
-  "ADD": "يضيف"
+  "ADD": "يضيف",
+
+  "photo": "صورة",
+  "manuscript": "مخطوطة",
+  "journal": "جريدة",
+  "file": "ملف",
+  "paragraph": "فقرة",
+  "letter": "رسالة",
+  "magazine": "مجلة",
+  "book": "كتاب"
 
 }
 

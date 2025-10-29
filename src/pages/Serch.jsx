@@ -152,10 +152,10 @@ const Serch = () => {
   return (
     <div className="m-10 font-myFont">
       <div className="mt-5 cursor-default text-center">
-        <h1 className="text-4xl font-semibold">Latest Blog</h1>
-        <p className="text-sm text-slate-500 mt-8 max-w-lg mx-auto">
-          Stay ahead of the curve with fresh content on code,
-          <br /> design, startups, and everything in between.
+        <h1 className="text-4xl font-semibold ">بنکەی ژیــــن</h1>
+        <p className="text-sm text-slate-500 mt-8 max-w-lg mx-auto" dir="rtl">
+          بـنکەیـەکی فەرهەنگی و زانستییە بۆ پاشەکەوتکردن،
+          <br /> بڵاوبوونەوە و گەشەپێدانی زانست و ئەدەبی کوردی.
         </p>
       </div>
 
@@ -173,7 +173,7 @@ const Serch = () => {
             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-sm mt-6"
             dir="rtl"
           >
-            <h2 className="text-sm font-semibold text-gray-700 mb-3 text-center">
+            <h2 className="text-sm font-semibold text-blue-700 mb-3 text-center">
               دیاری کردنی جۆر:
             </h2>
 
@@ -205,7 +205,7 @@ const Serch = () => {
             className="bg-white rounded-2xl shadow-md border border-gray-200 p-4 w-full max-w-xs mt-6"
             dir="rtl"
           >
-            <h2 className="text-sm font-semibold text-gray-700 mb-3 text-center">
+            <h2 className="text-sm font-semibold text-blue-700 mb-3 text-center">
               جۆری بابەت:
             </h2>
 

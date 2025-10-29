@@ -9,5 +9,16 @@
   "search": "Search",
   "language": "Language",
   "welcome": "Welcome to our website",
-  "footer_text": "All rights reserved"
+  "footer_text": "All rights reserved",
+  
+  "photo": "Photo",
+  "manuscript": "Manuscript",
+  "journal": "Journal",
+  "file": "File",
+  "paragraph": "Paragraph",
+  "letter": "Letter",
+  "magazine": "Magazine",
+  "book": "Book"
+
+
 }
