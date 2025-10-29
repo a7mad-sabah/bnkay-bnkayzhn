@@ -39,7 +39,7 @@ const Blawkrawa = () => {
   ];
 
   return (
-    <div className="mt-10 font-myFont text-gray-800">
+    <div className="mt-10 font-myFont text-gray-800" dir="rtl">
       <style>{`
         * {
           font-family: 'myFont', sans-serif;
@@ -91,7 +91,7 @@ const Blawkrawa = () => {
         <h2 className="text-2xl font-semibold text-indigo-700 mb-3">
           پەیوەندیمان پێوە بکە
         </h2>
-        <p className="text-slate-600 max-w-xl mx-auto">
+        <p className="text-slate-600 max-w-xl mx-auto" dir="rtl">
           ئەگەر دەتەوێت بەشدار بیت لە بڵاوکردنەوەی کتێب، وتار یان توێژینەوە لە
           بنکەی ئێمە، دەتوانیت پەیوەندیمان پێوە بکەیت و بە بەشێکی ئاکتیڤی
           کتێبخانەکە ببیت.

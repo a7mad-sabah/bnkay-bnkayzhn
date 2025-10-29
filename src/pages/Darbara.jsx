@@ -2,7 +2,7 @@ import React from "react";
 
 const Darbara = () => {
 return (
-  <div className="mt-10 font-myFont text-gray-800">
+  <div className="mt-10 font-myFont text-gray-800" dir="rtl">
     <style>{`
       * {
         font-family: 'myFont', sans-serif;
@@ -64,8 +64,8 @@ return (
         دەرئەنجامی ئێمە
       </h2>
       <p className="text-slate-600 leading-relaxed">
-        ئەرمانجی ئێمە پاراستنی فەرھەنگ و زانستە کوردییەکانە، و بەرهەم هێنانی
-        فێرکاری و خوێندنەوەی دیجیتاڵی بۆ هەموو کەسێک.
+        ئەرمانجی ئێمە پاراستنی فەرھەنگ و زانستە کوردییەکانە، و بەرهەم <br />
+        هێنانی فێرکاری و خوێندنەوەی دیجیتاڵی بۆ هەموو کەسێک.
       </p>
     </div>
   </div>

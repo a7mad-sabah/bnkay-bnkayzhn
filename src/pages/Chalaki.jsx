@@ -22,9 +22,9 @@ const Chalaki = () => {
     },
     {
       id: 2,
-      title: "ڤۆرکشۆپی فێرکاری AI",
+      title: "ۆرکشۆپی فێرکاری AI",
       date: "10/11/2025",
-      location: "دهۆک - هەولێر تک",
+      location: "دهۆک - هەولێر ",
       description:
         "فێربوونی بنەمای AI و ChatGPT و چۆنیەتی بەکاربردنیان لە پڕۆژەکانی خۆت.",
       image:
