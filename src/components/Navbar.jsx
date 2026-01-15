@@ -59,7 +59,7 @@ const Navbar = () => {
 
       <Logo />
       <div className="mt-6 font-myFont flex justify-center">
-        <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow max-w-6xl mx-auto w-full bg-white rounded-xl relative">
+        <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow shadow-indigo-200 max-w-6xl mx-auto w-full bg-white rounded-xl relative">
           {/* ---- Left: User Icon ---- */}
           <div className="relative">
             {isAdmin ? (
@@ -304,3 +304,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+

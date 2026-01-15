@@ -1,0 +1,124 @@
+-- 2️⃣ تەیبڵی کتێب
+CREATE TABLE IF NOT EXISTS keteb (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    sernasinerr VARCHAR(255), -- سەرنوسینەر
+    polenkrdni_kongres VARCHAR(255), -- پۆلەکردنی کۆنگرێس
+    naw VARCHAR(255), -- ناو
+    weshange VARCHAR(255), -- وێشەنگە
+    salli_weshandin YEAR, -- ساڵی وەشاندن
+    weshangeyeki_tr VARCHAR(255), -- وێشەنگەیەکی تر
+    lapera_jmwer INT, -- لەپەڕە ژمارە
+    taybatmendi TEXT, -- تایبەتمەندی
+    yadnashat TEXT, -- یادناشت
+    nasinerr_zyadkrav VARCHAR(255), -- ناسینەر زیادکراو
+    babetan TEXT, -- بابەتان
+    pokhta TEXT, -- پوختە
+    bestary_bemarnama VARCHAR(255), -- بێستاری بەمەرنامە
+    zmani_bolge VARCHAR(50) -- زمان/بەش
+);
+
+
+-- 4️⃣ تەیبڵی نامە
+CREATE TABLE IF NOT EXISTS name (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    naw VARCHAR(255), -- ناو
+    tarikh DATE, -- تارێخ
+    muhtawa TEXT -- محتوا
+);
+
+
+-- 6️⃣ تەیبڵی دەنگ
+CREATE TABLE IF NOT EXISTS deng (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    naw VARCHAR(255), -- ناو
+    file_path VARCHAR(255), -- ڕێچکەی فایل
+    zmani_bolge VARCHAR(50), -- زمان/بەش
+    note TEXT -- تێبینی
+);
+
+-- 7️⃣ تەیبڵی فایل
+CREATE TABLE IF NOT EXISTS file (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    naw VARCHAR(255), -- ناو
+    file_path VARCHAR(255), -- ڕێچکەی فایل
+    zmani_bolge VARCHAR(50) -- زمان/بەش
+);
+
+-- 8️⃣ تەیبڵی فۆتۆ
+CREATE TABLE IF NOT EXISTS foto (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    naw VARCHAR(255), -- ناو
+    file_path VARCHAR(255), -- ڕێچکەی فایل
+    note TEXT -- تێبینی
+);
+
+-- 9️⃣ تەیبڵی پەرەگراف
+CREATE TABLE IF NOT EXISTS paragraph (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    content TEXT, -- ناوەرۆک
+    source VARCHAR(255) -- سەرچاوە
+);
+
+-- 🔟 تەیبڵی دەستنووس
+CREATE TABLE IF NOT EXISTS dastnows (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    naw VARCHAR(255), -- ناو
+    content TEXT, -- ناوەرۆک
+    zmani_bolge VARCHAR(50) -- زمان/بەش
+);
+
+-- 1️⃣1️⃣ تەیبڵی ڤیدیۆ
+CREATE TABLE IF NOT EXISTS video (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jory_belge VARCHAR(255), -- جۆری بەڵگە / Type of Document
+    naw VARCHAR(255), -- ناو
+    file_path VARCHAR(255), -- ڕێچکەی فایل
+    note TEXT -- تێبینی
+);
+
+CREATE TABLE govar (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  naw VARCHAR(255),                -- ناو
+  sal_kat YEAR,                    -- ساڵ و کات
+  sarnuser VARCHAR(255),           -- سەرنوسەر
+  xawen_imtiyaz VARCHAR(255),      -- خاوەن ئیمتیاز
+  zmara INT,                       -- ژمارە
+  nrx DECIMAL(10,2),               -- نرخ
+  nawnishani_dwom VARCHAR(255),    -- ناونیشانی دووەم
+  zmara_para INT,                  -- ژمارەی پەڕە
+  çapxana VARCHAR(255),            -- چاپخانە
+  babatakan TEXT,                  -- بابەتەکان
+  taybatmandyakan TEXT,            -- تایبەت‌مەندیەکان
+  ziman VARCHAR(100),              -- زمان
+  zmara_tomar VARCHAR(100),        -- ژمارەی تۆمار
+  bash VARCHAR(100),               -- بەش
+  dokhi_amanat ENUM('هەیە','نیە') DEFAULT 'نیە'  -- دۆخی ئامانەت
+);
+
+
+
+CREATE TABLE rojnama (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  naw VARCHAR(255),
+  sal_kat DATE,                    -- لە ڕۆژنامە DATE باشترە
+  sarnuser VARCHAR(255),
+  xawen_imtiyaz VARCHAR(255),
+  zmara INT,
+  nrx DECIMAL(10,2),
+  nawnishani_dwom VARCHAR(255),
+  zmara_para INT,
+  çapxana VARCHAR(255),
+  babatakan TEXT,
+  taybatmandyakan TEXT,
+  ziman VARCHAR(100),
+  zmara_tomar VARCHAR(100),
+  bash VARCHAR(100),
+  dokhi_amanat ENUM('هەیە','نیە') DEFAULT 'نیە'
+);

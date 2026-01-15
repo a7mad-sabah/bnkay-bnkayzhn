@@ -10,8 +10,8 @@
   "language": "زبان",
   "welcome": "به وب‌سایت ما خوش آمدید",
   "footer_text": "تمام حقوق محفوظ است",
-    "ADD": "اضافه کردن",
-    
+  "ADD": "اضافه کردن",
+
   "photo": "عکس",
   "manuscript": "دست‌نوشته",
   "journal": "روزنامه",
@@ -19,9 +19,18 @@
   "paragraph": "پاراگراف",
   "letter": "نامه",
   "magazine": "مجله",
-  "book": "کتاب"
+  "book": "کتاب",
 
-
-
+  "sociology": "جامعه‌شناسی",
+  "science": "علم",
+  "culture": "فرهنگ",
+  "technology": "فناوری",
+  "health": "سلامت",
+  "business": "تجارت",
+  "professional": "حرفه‌ای",
+  "education": "آموزش",
+  "audio": "صدا",
+  "video": "ویدیو",
+  "newspaper": "روزنامه"
+  
 }
-

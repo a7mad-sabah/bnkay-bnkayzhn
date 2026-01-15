@@ -28,8 +28,8 @@ import Magazines from "./pages/Magazines";
 import Journals from "./pages/Journals";
 import AddData from "./pages/AddData";
 import Details from "./pages/Details";
-// import Chalaki from "./pages/Chalaki";
 import ChalakiDetails from "./pages/ChalakiDetails";
+import Serch from "./pages/Serch";
 
 const App = () => {
   return (
@@ -60,7 +60,8 @@ const App = () => {
           <Route path="/Magazines" element={<Magazines />} />
           <Route path="/Journals" element={<Journals />} />
           <Route path="/AddData" element={<AddData />} />
-          <Route path="/details/:id" element={<Details />} />
+          <Route path="/" element={<Serch />} />
+          <Route path="/details/:type/:id" element={<Details />} />
           {/* <Route path="/chalaki" element={<Chalaki />} /> */}
           <Route path="/chalaki/:id" element={<ChalakiDetails />} />
           <Route path="*" element={<P404 />} />

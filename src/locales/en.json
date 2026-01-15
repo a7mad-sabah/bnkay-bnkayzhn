@@ -10,7 +10,7 @@
   "language": "Language",
   "welcome": "Welcome to our website",
   "footer_text": "All rights reserved",
-  
+
   "photo": "Photo",
   "manuscript": "Manuscript",
   "journal": "Journal",
@@ -18,7 +18,19 @@
   "paragraph": "Paragraph",
   "letter": "Letter",
   "magazine": "Magazine",
-  "book": "Book"
+  "book": "Book",
 
+  "audio": "audio",
+  "video": "video",
+
+  "sociology": "Sociology",
+  "science": "Science",
+  "culture": "Culture",
+  "technology": "Technology",
+  "health": "Health",
+  "business": "Business",
+  "professional": "Professional",
+  "education": "Education",
+    "newspaper":"newspaper"
 
 }

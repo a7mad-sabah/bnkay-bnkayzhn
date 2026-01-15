@@ -6,7 +6,7 @@
   "activity": "چالاکی",
   "stats": "ئامار",
   "published": "بڵاوکراوەی بنکە",
-"ADD": "زیادکردن",
+  "ADD": "زیادکردن",
 
   "photo": "فۆتۆ",
   "manuscript": "دەستنووس",
@@ -15,11 +15,16 @@
   "paragraph": "پەڕەگراف",
   "letter": "نامە",
   "magazine": "گۆڤار",
-  "book": "کتێب"
+  "book": "کتێب",
 
-
-
-}
-
-
-
+  "audio": "دەنگ",
+  "video": "ڤیدیۆ",
+  "sociology": "کۆمەڵناسی",
+  "science": "زانستی",
+  "culture": "کەلتوری",
+  "technology": "تەکنەلۆژی",
+  "health": "تەندروستی",
+  "business": "بازرگانی",
+  "professional": "پیشەیی",
+  "education": "عیلمی و فێرکاری",
+  "newspaper": "ڕۆژنامە"}

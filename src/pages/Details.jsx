@@ -1,38 +1,208 @@
+// import React, { useEffect, useState } from "react";
+// import { useParams, useNavigate } from "react-router-dom";
+// import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
+// import "../i18n"; // i18n config
+
+// const Details = () => {
+//   const { type, id } = useParams();
+//   const [data, setData] = useState(null);
+//   const [loading, setLoading] = useState(true);
+//   const [expandedKeys, setExpandedKeys] = useState([]);
+//   const navigate = useNavigate();
+
+//   useEffect(() => {
+//     const fetchDetails = async () => {
+//       try {
+//         setLoading(true);
+//         const res = await fetch(
+//           `http://localhost/BINKAI-ZHIN/my-project/backend/api/getDetails.php?type=${type}&id=${id}`
+//         );
+//         const json = await res.json();
+//         setData(json);
+//       } catch (err) {
+//         console.error("Fetch details error:", err);
+//         setData(null);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+//     fetchDetails();
+//   }, [type, id]);
+
+//   const toggleExpand = (key) => {
+//     setExpandedKeys((prev) =>
+//       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+//     );
+//   };
+
+//   if (loading) {
+//     return (
+//       <div className="flex justify-center items-center h-[60vh]">
+//         <p className="text-gray-500 text-lg animate-pulse">چاوەڕوان بە...</p>
+//       </div>
+//     );
+//   }
+
+//   if (!data) {
+//     return (
+//       <div className="text-center mt-20">
+//         <p className="text-red-500 text-lg">داتایەک نەدۆزرایەوە!</p>
+//         <button
+//           className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded hover:bg-indigo-600 transition"
+//           onClick={() => navigate(-1)}
+//         >
+//           گەڕانەوە
+//         </button>
+//       </div>
+//     );
+//   }
+
+//   return (
+//     <div className="max-w-4xl mx-auto p-6 space-y-6 font-sans" >
+//       {/* Back Button */}
+//       <button
+//         onClick={() => navigate(-1)}
+//         className="flex items-center gap-2 text-indigo-500 font-medium hover:text-indigo-600 transition"
+//       >
+//         <ArrowLeft size={20} /> گەڕانەوە
+//       </button>
+
+//       {/* Title */}
+//       <h1 className="text-4xl font-bold text-gray-900" dir="rtl">
+//         {data.naw}
+//       </h1>
+
+//       {/* Type Badge */}
+//       <span
+//         className=" text-indigo-800 text-sm px-3 py-1 rounded-full uppercase font-medium "
+//         dir="rtl"
+//       >
+//         {data.type}
+//       </span>
+
+//       {/* Content Grid */}
+//       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4" dir="rtl">
+//         {Object.entries(data).map(([key, value]) => {
+//           if (["id", "type", "naw"].includes(key)) return null;
+//           const isExpanded = expandedKeys.includes(key);
+//           const shortValue =
+//             String(value).length > 80 ? String(value).slice(0, 80) + "..." : value;
+
+//           return (
+//             <div
+//               key={key}
+//               className="bg-white shadow-md rounded-lg p-4 flex flex-col transition hover:shadow-lg cursor-pointer"
+//               onClick={() => toggleExpand(key)}
+//             >
+//               <div className="flex justify-between items-center">
+//                 <span className="text-indigo-800 text-xs uppercase font-semibold">
+//                   {key}
+//                 </span>
+//                 {String(value).length > 80 && (
+//                   <span className="text-indigo-500">
+//                     {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+//                   </span>
+//                 )}
+//               </div>
+//               <p className="text-gray-700 mt-2 break-words">
+//                 {isExpanded ? String(value) : shortValue}
+//               </p>
+//             </div>
+//           );
+//         })}
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default Details;
 
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { SearchData } from "../SearchData";
-import {
-  ArrowLeft,
-  Calendar,
-  BookOpen,
-  Newspaper,
-  FileText,
-  File,
-  PenSquare,
-  FileArchive,
-  Image as Photo,
-  FileDown,
-} from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
+
+// 🔹 Map keys to Kurdish labels
+const KURDISH_KEYS = {
+  sarnuser: "سەرنوسەر",
+  xawen_imtiyaz: "خاوەن ئیمتیاز",
+  sal_kat: "ساڵ و کات",
+  zmara: "ژمارە",
+  nrx: "نرخ",
+  nawnishani_dwom: "ناونیشانی دووەم",
+  zmara_para: "ژمارەی پەڕە",
+  çapxana: "چاپخانە",
+  babatakan: "بابەتەکان",
+  taybatmandyakan: "تایبەتمەندیەکان",
+  ziman: "زمان",
+  dokhi_amanat: "دۆخی ئامانەت",
+  jory_belge: "جۆری بەڵگە",
+  naw: "ناو",
+  tarikh: "تارێخ",
+  muhtawa: "محتوا",
+  file_path: "ڕێچکەی فایل",
+  note: "تێبینی",
+  content: "ناوەرۆک",
+  source: "سەرچاوە",
+  salli_weshandin: "ساڵی وەشاندن",
+  weshangeyeki_tr: "وێشەنگەیەکی تر",
+  lapera_jmwer: "لە پەڕە ژمارە",
+  taybatmendi: "تایبەتمەندی",
+  yadnashat: "یادناشت",
+  nasinerr_zyadkrav: "ناسینەر زیادکراو",
+  bestary_bemarnama: "بێستاری بەمەرنامە",
+  zmani_bolge: "زمان/بەش",
+  zmara_tomar: "ژمارەی تۆمار",
+  bash: "بەش",
+};
 
 const Details = () => {
-  const { id } = useParams();
+  const { type, id } = useParams();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [expandedKeys, setExpandedKeys] = useState([]);
   const navigate = useNavigate();
-  const [openIndex, setOpenIndex] = React.useState(null);
-  const [fileOpen, setFileOpen] = React.useState(false);
 
-  const savedData = localStorage.getItem("SearchData");
-  const dataList = savedData ? JSON.parse(savedData) : SearchData;
-  const item = dataList.find((d) => d.id === parseInt(id));
+  useEffect(() => {
+    const fetchDetails = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(
+          `http://localhost/BINKAI-ZHIN/my-project/backend/api/getDetails.php?type=${type}&id=${id}`
+        );
+        const json = await res.json();
+        setData(json);
+      } catch (err) {
+        console.error("Fetch details error:", err);
+        setData(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDetails();
+  }, [type, id]);
 
-  if (!item) {
+  const toggleExpand = (key) => {
+    setExpandedKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  if (loading) {
     return (
-      <div className="p-10 text-center text-gray-600">
-        <p>زانیاری نەدۆزرایەوە 😕</p>
+      <div className="flex justify-center items-center h-[60vh]">
+        <p className="text-gray-500 text-lg animate-pulse">چاوەڕوان بە...</p>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="text-center mt-20">
+        <p className="text-red-500 text-lg">داتایەک نەدۆزرایەوە!</p>
         <button
+          className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded hover:bg-indigo-600 transition"
           onClick={() => navigate(-1)}
-          className="mt-4 px-5 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition"
         >
           گەڕانەوە
         </button>
@@ -40,256 +210,66 @@ const Details = () => {
     );
   }
 
-  const renderIcon = () => {
-    switch (item.type) {
-      case "book":
-        return <BookOpen size={26} className="text-blue-600" />;
-      case "magazine":
-        return <Newspaper size={26} className="text-blue-600" />;
-      case "letter":
-        return <FileText size={26} className="text-blue-600" />;
-      case "paragraph":
-        return <File size={26} className="text-blue-600" />;
-      case "photo":
-        return <Photo size={26} className="text-blue-600" />;
-      case "manuscript":
-        return <PenSquare size={26} className="text-blue-600" />;
-      case "file":
-        return <FileArchive size={26} className="text-blue-600" />;
-      default:
-        return <BookOpen size={26} className="text-blue-600" />;
-    }
-  };
-
-  const faqsData = [
-    {
-      question: "لیستی ئه‌وه‌ی له‌ به‌ڵگه‌ له‌ به‌رده‌سته‌",
-      answer: [
-        "ژمارەی تۆمار",
-        "ژمارەی دۆزینەوە",
-        "ناوی گشتی مەواد",
-        "شوێنی ڕاگرتن",
-        "بەش",
-        "دۆخی تۆمار",
-        "دۆخی ئه‌مانه‌ت",
-      ],
-    },
-    {
-      question: "فایلەکان",
-      files: [
-        { name: "فایلی پەیوەندیدار", url: "/files/sample.pdf" },
-        { name: "راپۆرتی کتێب", url: "/files/sample.pdf" },
-      ],
-    },
-  ];
-
-  const handleOpenFile = (url) => {
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-
   return (
-    <div className="p-8 max-w-2xl mx-auto font-myFont">
+    <div className="max-w-4xl mx-auto p-6 space-y-6 font-sans">
+      {/* Back Button */}
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6"
+        className="flex items-center gap-2 text-indigo-500 font-medium hover:text-indigo-600 transition"
       >
-        <ArrowLeft size={18} />
-        گەڕانەوە
+        <ArrowLeft size={20} /> گەڕانەوە
       </button>
 
-      <div className="bg-white border border-gray-200 shadow-md rounded-2xl p-8">
-        <div className="flex items-center gap-4 mb-6">
-          {renderIcon()}
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-800">
-              {item.name}
-            </h1>
-            <p className="text-gray-500 text-sm">{item.typessub}</p>
-          </div>
-        </div>
+      {/* Title */}
+      <h1 className="text-4xl font-bold text-gray-900" dir="rtl">
+        {data.naw}
+      </h1>
 
-        <div className="space-y-3 text-gray-700" dir="rtl">
-          {/* <p>
-            <strong>ژمارەی تەلەفۆن:</strong> {item.phone}
-          </p>
-          <p>
-            <strong>ئیمەیڵ:</strong> {item.email}
-          </p>
-          <p>
-            <strong>جۆر:</strong> {item.type}
-          </p>
-          <p>
-            <strong>جۆری بابەت:</strong> {item.typessub}
-          </p> */}
-          <p>
-            <strong>جۆری به‌ڵگه‌:</strong>
-          </p>
-          <p>
-            <strong>سه‌رناسێنه‌ر:</strong>
-          </p>
-          <p>
-            <strong>پۆلێنکردنی کۆنگرێس:</strong>
-          </p>
-          <p>
-            <strong>ناو:</strong>
-          </p>
-          <p>
-            <strong>وه‌شانگه‌:</strong>
-          </p>
-          <p>
-            <strong>ساڵی وه‌شاندن:</strong>
-          </p>
-          <p>
-            <strong>وه‌شانگه‌ێکی تر:</strong>
-          </p>
-          <p>
-            <strong>لاپه‌ڕه‌ ژمێر:</strong>
-          </p>
-          <p>
-            <strong>تایبه‌تمه‌ندی:</strong>
-          </p>
-          <p>
-            <strong>یادداشت :</strong>
-          </p>
-          <p>
-            <strong>ناسێنه‌ری زیادکراو:</strong>
-          </p>
-          <p>
-            <strong>بابه‌ته‌کان:</strong>
-          </p>
-          <p>
-            <strong>پوخته‌:</strong>
-          </p>
-          <p>
-            <strong>به‌سته‌ری به‌مارنامه‌:</strong>
-          </p>
-          <p>
-            <strong>زمانی به‌ڵگه‌:</strong>
-          </p>
-        </div>
+      {/* Type Badge */}
+      <span
+        className="text-indigo-800 text-sm px-3 py-1 rounded-full uppercase font-medium"
+        dir="rtl"
+      >
+        {data.type}
+      </span>
 
-        <div className="mt-8 border-t pt-6" dir="rtl">
-          <div className="flex flex-col gap-3">
-            {faqsData.map((faq, index) => (
-              <div key={index} className="flex flex-col items-start w-full">
-                <div
-                  className="flex items-center justify-between w-full cursor-pointer bg-gradient-to-r from-indigo-50 to-white border border-indigo-100 p-3 rounded"
-                  onClick={() =>
-                    setOpenIndex(openIndex === index ? null : index)
-                  }
-                >
-                  <h2 className="text-sm font-medium">{faq.question}</h2>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 18 18"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className={`${
-                      openIndex === index ? "rotate-180" : ""
-                    } transition-all duration-500 ease-in-out`}
-                  >
-                    <path
-                      d="m4.5 7.2 3.793 3.793a1 1 0 0 0 1.414 0L13.5 7.2"
-                      stroke="#1D293D"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
+      {/* Content Grid */}
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4" dir="rtl">
+        {Object.entries(data).map(([key, value]) => {
+          if (["id", "type", "naw"].includes(key)) return null;
 
-                {faq.answer && (
-                  <div
-                    className={`transition-all duration-500 overflow-hidden w-full ${
-                      openIndex === index
-                        ? "max-h-[300px] opacity-100 pt-3"
-                        : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <table className="w-full text-sm text-gray-700 border border-gray-200 rounded-lg">
-                      <thead className="bg-indigo-50">
-                        <tr>
-                          {faq.answer.map((col, i) => (
-                            <th
-                              key={i}
-                              className="px-2 py-2 border text-center"
-                            >
-                              {col}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className="px-2 py-2 border text-center">
-                            {item.name}
-                          </td>
-                          <td className="px-2 py-2 border text-center">
-                            {item.phone}
-                          </td>
-                          <td className="px-2 py-2 border text-center">
-                            {item.email}
-                          </td>
-                          <td className="px-2 py-2 border text-center">
-                            هەولێر
-                          </td>
-                          <td className="px-2 py-2 border text-center">
-                            {item.typessub}
-                          </td>
-                          <td className="px-2 py-2 border text-center">
-                            #{item.id}
-                          </td>
-                          <td className="px-2 py-2 border text-center">
-                            {item.type}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+          const isExpanded = expandedKeys.includes(key);
+          const shortValue =
+            String(value).length > 80
+              ? String(value).slice(0, 80) + "..."
+              : value;
 
-                {faq.files && (
-                  <div
-                    className={`transition-all duration-500 overflow-hidden w-full ${
-                      openIndex === index
-                        ? "max-h-[400px] opacity-100 pt-3"
-                        : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {faq.files.map((file, i) => (
-                        <div
-                          key={i}
-                          onClick={() => handleOpenFile(file.url)}
-                          className="border border-gray-200 shadow-sm rounded-xl p-4 flex items-center justify-between hover:bg-indigo-50 cursor-pointer transition"
-                        >
-                          <div className="flex items-center gap-2">
-                            <FileDown className="text-indigo-600" />
-                            <span>{file.name}</span>
-                          </div>
-                          <span className="text-xs text-gray-500">PDF</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+          return (
+            <div
+              key={key}
+              className="bg-white shadow-md rounded-lg p-4 flex flex-col transition hover:shadow-lg cursor-pointer"
+              onClick={() => toggleExpand(key)}
+            >
+              <div className="flex justify-between items-center">
+                <span className="text-indigo-800 text-xs uppercase font-semibold">
+                  {KURDISH_KEYS[key] || key}
+                </span>
+                {String(value).length > 80 && (
+                  <span className="text-indigo-500">
+                    {isExpanded ? (
+                      <ChevronUp size={16} />
+                    ) : (
+                      <ChevronDown size={16} />
+                    )}
+                  </span>
                 )}
               </div>
-            ))}
-          </div>
-        </div>
-
-        {item.lastOpened && (
-          <div
-            className="mt-8 pt-4 border-t flex items-center gap-2 text-gray-500 text-sm"
-            dir="rtl"
-          >
-            <Calendar size={16} />
-            <span>
-              دوایین کاتێک کراوە: {new Date(item.lastOpened).toLocaleString()}
-            </span>
-          </div>
-        )}
+              <p className="text-gray-700 mt-2 break-words">
+                {isExpanded ? String(value) : shortValue}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

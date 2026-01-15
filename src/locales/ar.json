@@ -15,7 +15,17 @@
   "paragraph": "فقرة",
   "letter": "رسالة",
   "magazine": "مجلة",
-  "book": "كتاب"
+  "book": "كتاب",
 
+  "audio": "صوت",
+  "video": "فيديو",
+  "sociology": "علم الاجتماع",
+  "science": "علوم",
+  "culture": "ثقافة",
+  "technology": "تكنولوجيا",
+  "health": "صحة",
+  "business": "أعمال",
+  "professional": "مهني",
+  "education": "تعليم",
+  "newspaper": "صحيفة"
 }
-
