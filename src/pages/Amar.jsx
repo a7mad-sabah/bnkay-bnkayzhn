@@ -1,99 +1,3 @@
-// import React, { useEffect, useState } from "react";
-// import { Layers, Newspaper,Book, } from "lucide-react";
-
-// const Amar = () => {
-//   const [counts, setCounts] = useState({
-//     govar: 0,
-//     newspaper: 0,
-//     dastnows: 0,
-//     deng: 0,
-//     foto: 0,
-//     keteb: 0,
-//     video: 0, 
-//    });
-
-//   useEffect(() => {
-//     const fetchCounts = async () => {
-//       const res = await fetch(
-//         "http://localhost/BINKAI-ZHIN/my-project/backend/api/getCount.php"
-//       );
-//       const data = await res.json();
-//       if (data.status === "success") {
-//         setCounts({
-//           govar: data.data.govar,
-//           newspaper: data.data.newspaper,
-//         });
-//       }
-//     };
-
-//     fetchCounts();
-//   }, []);
-
-//   const cards = [
-//     {
-//       key: "govar",
-//       title: "گۆڤار",
-//       icon: <Layers size={40} />,
-//       count: counts.govar,
-//     },
-//     {
-//       key: "newspaper",
-//       title: "ڕۆژنامە",
-//       icon: <Newspaper size={40} />,
-//       count: counts.newspaper,
-//     },
-//     {
-//       key: "dastnows",
-//       title: "دەستنوس",
-//       icon: <Newspaper size={40} />,
-//       count: counts.dastnows,
-//     },
-//     {
-//       key: "deng",
-//       title: "دەنگ",
-//       icon: <Newspaper size={40} />,
-//       count: counts.deng,
-//     },
-//     {
-//       key: "foto",
-//       title: "وێنە",
-//       icon: <Newspaper size={40} />,
-//       count: counts.foto,
-//     },
-//     {
-//       key: "keteb",
-//       title: "کتێب",
-//       icon: <Book size={40} />,
-//       count: counts.keteb,
-//     },
-//     {
-//       key: "video",
-//       title: "ڤیدیۆ",
-//       icon: <Newspaper size={40} />,
-//       count: counts.video,
-//     },
-//   ];
-
-//   return (
-//     <div className="grid grid-cols-5 gap-4 p-6" dir="rtl">
-//       {cards.map((item) => (
-//         <div
-//           key={item.key}
-//           className="bg-white shadow rounded-xl p-5 flex items-center gap-4"
-//         >
-//           <div className="text-indigo-600">{item.icon}</div>
-//           <div>
-//             <h3 className="text-gray-600">{item.title}</h3>
-//             <p className="text-2xl font-bold">{item.count}</p>
-//           </div>
-//         </div>
-//       ))}
-//     </div>
-//   );
-// };
-
-// export default Amar;
-
 
 
 import React, { useEffect, useState } from "react";
@@ -106,47 +10,46 @@ import {
   Image,
   Video,
   File,
-  AlignLeft,
+  Mail,
 } from "lucide-react";
 
-const Amar = () => {
-  const [counts, setCounts] = useState({
-    govar: 0,
-    newspaper: 0,
-    dastnows: 0,
-    deng: 0,
-    foto: 0,
-    keteb: 0,
-    video: 0,
-    file: 0,
-    paragraph: 0,
-  });
+const tabsData = [
+  { key: "keteb", title: "کتێب", icon: Book },
+  { key: "govar", title: "گۆڤار", icon: Layers },
+  { key: "newspaper", title: "ڕۆژنامە", icon: Newspaper },
+  { key: "dastnows", title: "دەستنوس", icon: FileText },
+  { key: "deng", title: "دەنگ", icon: Mic },
+  { key: "photos", title: "وێنە", icon: Image },
+  { key: "video", title: "ڤیدیۆ", icon: Video },
+  { key: "file", title: "فایل", icon: File },
+  { key: "paragraph", title: "پەرەگراف", icon: FileText },
+  { key: "nama", title: "نامە", icon: Mail },
+];
 
+const Amar = ({ onSelectType, selectedType }) => {
+  const initialCounts = Object.fromEntries(tabsData.map((t) => [t.key, 0]));
+
+  const [counts, setCounts] = useState(initialCounts);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchCounts = async () => {
       try {
         const res = await fetch(
-          "http://localhost/BINKAI-ZHIN/my-project/backend/api/getCount.php"
+          "http://localhost/BINKAI-ZHIN/my-project/backend/api/getCount.php",
         );
         const data = await res.json();
 
         if (data.status === "success") {
-          setCounts({
-            govar: data.data.govar ?? 0,
-            newspaper: data.data.newspaper ?? 0,
-            dastnows: data.data.dastnows ?? 0,
-            deng: data.data.deng ?? 0,
-            foto: data.data.foto ?? 0,
-            keteb: data.data.keteb ?? 0,
-            video: data.data.video ?? 0,
-            file: data.data.file ?? 0,
-            paragraph: data.data.paragraph ?? 0,
+          const newCounts = {};
+          tabsData.forEach((t) => {
+            newCounts[t.key] = data.data[t.key] ?? 0;
           });
+          setCounts(newCounts);
         }
-      } catch (error) {
-        console.error("هەڵە لە وەرگرتنی داتا:", error);
+      } catch (err) {
+        console.error("هەڵە لە وەرگرتنی داتا:", err);
+        setCounts(initialCounts);
       } finally {
         setLoading(false);
       }
@@ -155,41 +58,59 @@ const Amar = () => {
     fetchCounts();
   }, []);
 
-  const cards = [
-    { key: "govar", title: "گۆڤار", icon: <Layers size={36} /> },
-    { key: "newspaper", title: "ڕۆژنامە", icon: <Newspaper size={36} /> },
-    { key: "dastnows", title: "دەستنوس", icon: <FileText size={36} /> },
-    { key: "deng", title: "دەنگ", icon: <Mic size={36} /> },
-    { key: "foto", title: "وێنە", icon: <Image size={36} /> },
-    { key: "keteb", title: "کتێب", icon: <Book size={36} /> },
-    { key: "video", title: "ڤیدیۆ", icon: <Video size={36} /> },
-    { key: "file", title: "فایل", icon: <File size={36} /> },
-    { key: "paragraph", title: "پەرەگراف", icon: <AlignLeft size={36} /> },
-  ];
+  if (loading) return <p className="text-center mt-10">چاوەڕوانبە...</p>;
 
-  if (loading) {
-    return <p className="text-center mt-10">چاوەڕوانبە...</p>;
-  }
+  const handleClick = (key) => {
+    // 🔁 دووبارە کلیک = unselect
+    if (selectedType === key) {
+      onSelectType(null);
+    } else {
+      onSelectType(key);
+    }
+  };
 
   return (
     <div
-      className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 p-6"
+      className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-3 p-2"
       dir="rtl"
     >
-      {cards.map((item) => (
-        <div
-          key={item.key}
-          className="bg-white shadow rounded-xl p-3 flex items-center gap-3"
-        >
-          <div className="text-indigo-600">{item.icon}</div>
-          <div>
-            <h3 className="text-gray-600 text-sm">{item.title}</h3>
-            <p className="text-2xl font-bold">{counts[item.key]}</p>
-          </div>
-        </div>
-      ))}
+      {tabsData.map((item) => {
+        const Icon = item.icon;
+        const isActive = selectedType === item.key;
+
+        return (
+          <button
+            key={item.key}
+            onClick={() => handleClick(item.key)}
+            className={`
+              bg-white rounded-lg p-2
+              flex flex-col items-center gap-1
+              transition
+              ${
+                isActive
+                  ? "border border-indigo-600 shadow-md scale-[1.03]"
+                  : "shadow-sm hover:scale-[1.02]"
+              }
+            `}
+          >
+            {/* Icon */}
+            <Icon
+              size={22}
+              className={isActive ? "text-indigo-600" : "text-gray-500"}
+            />
+
+            {/* Text */}
+            <h3 className="text-[11px] text-gray-600 text-center leading-tight">
+              {item.title}
+            </h3>
+
+            <p className="text-sm font-bold text-center">{counts[item.key]}</p>
+          </button>
+        );
+      })}
     </div>
   );
 };
 
 export default Amar;
+

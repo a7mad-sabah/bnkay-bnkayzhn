@@ -30,7 +30,8 @@ import AddData from "./pages/AddData";
 import Details from "./pages/Details";
 import ChalakiDetails from "./pages/ChalakiDetails";
 import Serch from "./pages/Serch";
-
+import FieldPage from "../src/pages/FieldPage";
+import DetailsPage from "./pages/DetailsPage";
 const App = () => {
   return (
     <div className="font-myFont">
@@ -62,6 +63,8 @@ const App = () => {
           <Route path="/AddData" element={<AddData />} />
           <Route path="/" element={<Serch />} />
           <Route path="/details/:type/:id" element={<Details />} />
+          <Route path="/field/:field/:value" element={<FieldPage />} />
+          <Route path="/DetailsPage/:type/:id" element={<DetailsPage />} />
           {/* <Route path="/chalaki" element={<Chalaki />} /> */}
           <Route path="/chalaki/:id" element={<ChalakiDetails />} />
           <Route path="*" element={<P404 />} />

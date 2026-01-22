@@ -1,0 +1,174 @@
+import React from "react";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import Bookk from "./Bookk";
+
+/* 🔹 کوردی کردنی کلیلەکان */
+const KURDISH_KEYS = {
+  naw: "ناو",
+  sal: "ساڵ",
+  jori_balga: "جۆری بەڵگە",
+  sarnuser: "سەرنوسەر",
+  xawen_imtiyaz: "خاوەن ئیمتیاز",
+  zmara: "ژمارە",
+  nrx: "نرخ",
+  nawnishani_dwom: "ناونیشانی دووەم",
+  zmara_para: "ژمارەی پەڕە",
+  çapxana: "چاپخانە",
+  ziman: "زمان",
+  bash: "بەش",
+  taybatmendi: "تایبەتمەندی",
+  nuseran: "نووسەران",
+  dokhi_amanet: "دۆخی ئامانەت",
+  zhmaray_tomar: "ژمارەی تۆمار",
+  tagekan: "تاگەکان",
+};
+
+const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+
+const DetailsPage = () => {
+  const { state } = useLocation();
+  const { type, id } = useParams();
+  const navigate = useNavigate();
+
+  // ❌ ئەگەر state نیە (refresh / direct link)
+  if (!state) {
+    return (
+      <div className="text-center mt-20">
+        <p className="text-red-500 font-bold">
+          داتاکان بەردەست نین، تکایە بگەڕێوە
+        </p>
+        <button
+          onClick={() => navigate(-1)}
+          className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-lg shadow"
+        >
+          گەڕانەوە
+        </button>
+      </div>
+    );
+  }
+
+  /* 🔹 files → images */
+  let images = [];
+  if (state.files) {
+    try {
+      const parsed =
+        typeof state.files === "string" ? JSON.parse(state.files) : state.files;
+
+      images = Array.isArray(parsed)
+        ? parsed.map((imgUrl) => {
+            const cleanUrl = imgUrl.startsWith("/") ? imgUrl.slice(1) : imgUrl;
+            return {
+              url: encodeURI(BASE_URL + cleanUrl),
+              name: imgUrl.split("/").pop(),
+            };
+          })
+        : [];
+    } catch (err) {
+      images = [];
+    }
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto p-6">
+      {/* 🔙 گەڕانەوە */}
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-semibold mb-6 transition-colors"
+      >
+        <ArrowRight size={20} className="rotate-180" />
+        گەڕانەوە بۆ دواوە
+      </button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        {/* 🔹 لای ڕاست: زانیارییەکان */}
+        <div className="space-y-6" dir="rtl">
+          <h2 className="font-extrabold text-2xl text-gray-800 flex items-center gap-2">
+            <span className="w-2 h-2 bg-indigo-600 rounded-full"></span>
+            زانیارییەکان
+          </h2>
+
+          <div className="grid grid-cols-1 gap-4">
+            {Object.entries(state).map(([key, value]) => {
+              if (["id", "type", "files", "zhmaray_tomar"].includes(key))
+                return null;
+              if (!value) return null;
+
+              return (
+                <div
+                  key={key}
+                  className="group relative bg-white/80 backdrop-blur
+                    border border-gray-200 rounded-2xl p-4
+                    shadow-sm hover:shadow-md
+                    transition-all duration-300"
+                >
+                  <span
+                    className="absolute -top-3 right-4
+                      bg-indigo-600 text-white
+                      text-[10px] font-bold
+                      px-3 py-1 rounded-full
+                      shadow"
+                  >
+                    {KURDISH_KEYS[key] || key}
+                  </span>
+
+                  <p className="text-gray-900 font-semibold text-sm leading-relaxed mt-2">
+                    {[
+                      "tagekan",
+                      "dokhi_amanet",
+                      "taybatmendi",
+                      "zmara_para",
+                      "nrx",
+                      "zmara",
+                      "xawen_imtiyaz",
+                      "nawnishani_dwom",
+                    ].includes(key) ? (
+                      <span>{String(value)}</span>
+                    ) : (
+                      <span
+                        className="cursor-pointer underline hover:text-indigo-600"
+                        onClick={() => navigate(`/FieldPage/${key}/${value}`)}
+                      >
+                        {String(value)}
+                      </span>
+                    )}
+                  </p>
+
+                  <span
+                    className="absolute bottom-0 right-0 h-1 w-0 bg-indigo-500
+                      group-hover:w-full transition-all duration-300 rounded-b-2xl"
+                  />
+                </div>
+              );
+            })}
+
+            {/* 🔹 ژمارەی تۆمار – تەنها جارێک */}
+            {state.zhmaray_tomar && (
+              <div
+                className="relative col-span-full
+                  bg-gradient-to-br from-indigo-600 to-purple-600
+                  text-white rounded-2xl p-5 shadow-lg"
+              >
+                <p className="text-xs opacity-90 mb-1 font-bold">
+                  {KURDISH_KEYS.zhmaray_tomar}
+                </p>
+                <p className="text-2xl font-extrabold tracking-wide">
+                  {state.zhmaray_tomar}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 🔹 لای چەپ: وێنەکان */}
+        <div className="lg:col-span-3">
+          <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 shadow-inner">
+            <Bookk images={images} loading={false} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DetailsPage;
