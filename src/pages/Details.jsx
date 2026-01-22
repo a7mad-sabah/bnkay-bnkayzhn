@@ -1,9 +1,3 @@
-
-
-
-
-
-
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -29,7 +23,6 @@ const KURDISH_KEYS = {
   zhmaray_tomar: "ژمارەی تۆمار",
   tagekan: "تاگەکان",
   name: "ناو",
-  sal: "ساڵ",
   photo_type: "جۆری وێنە",
   photographer: "وێنەگر",
   capture_location: "لەبەرگرتنەوەی وێنە",
@@ -69,25 +62,33 @@ const Details = () => {
           `${BASE_URL}api/getDetails.php?type=${type}&id=${id}`,
         );
         const json = await res.json();
-        setData(json);
 
-        if (json?.files) {
-          try {
-            const parsed =
-              typeof json.files === "string"
-                ? JSON.parse(json.files)
-                : json.files;
+        if (json?.error) {
+          console.error("Server Error:", json.error);
+          setData(null);
+        } else {
+          setData(json);
 
-            const fixedImages = Array.isArray(parsed)
-              ? parsed.map((imgUrl) => ({
-                  url: imgUrl,
+          // 🔹 چاککردنی لۆژیکی وێنەکان
+          if (json?.files) {
+            try {
+              // ئەگەر ئەی پی ئایەکە پێشتر فایلی کردبێت بە Array، پێویست بە پارس ناکات
+              const parsed =
+                typeof json.files === "string"
+                  ? JSON.parse(json.files)
+                  : json.files;
+
+              if (Array.isArray(parsed)) {
+                const fixedImages = parsed.map((imgUrl) => ({
+                  url: imgUrl, // ئێستا لینکەکە بە کاملی لە PHP-وە دێت
                   name: imgUrl.split("/").pop(),
-                }))
-              : [];
-            setImages(fixedImages);
-          } catch (err) {
-            console.error("Error parsing files:", err);
-            setImages([]);
+                }));
+                setImages(fixedImages);
+              }
+            } catch (err) {
+              console.error("Error parsing files:", err);
+              setImages([]);
+            }
           }
         }
       } catch (err) {
@@ -145,29 +146,29 @@ const Details = () => {
             {Object.entries(data).map(([key, value]) => {
               if (["id", "type", "files", "zhmaray_tomar"].includes(key))
                 return null;
-              if (!value) return null;
+              if (!value || value === "null") return null;
 
               return (
                 <div
                   key={key}
                   className="group relative bg-white/80 backdrop-blur
-                     border border-gray-200 rounded-2xl p-4
-                     shadow-sm hover:shadow-md
-                     transition-all duration-300"
+                       border border-gray-200 rounded-2xl p-4
+                       shadow-sm hover:shadow-md
+                       transition-all duration-300"
                 >
                   {/* label */}
                   <span
                     className="absolute -top-3 right-4
-                       bg-indigo-600 text-white
-                       text-[10px] font-bold
-                       px-3 py-1 rounded-full
-                       shadow"
+                         bg-indigo-600 text-white
+                         text-[10px] font-bold
+                         px-3 py-1 rounded-full
+                         shadow"
                   >
                     {KURDISH_KEYS[key] || key}
                   </span>
 
                   {/* value as link (filtered) */}
-                  <p className="text-gray-900 font-semibold text-sm leading-relaxed mt-2">
+                  <div className="text-gray-900 font-semibold text-sm leading-relaxed mt-2">
                     {[
                       "tagekan",
                       "dokhi_amanet",
@@ -185,11 +186,10 @@ const Details = () => {
                       "archive_path",
                       "extra_info",
                       "owner",
+                      "tags",
                     ].includes(key) ? (
-                      // ئەمانە لینک نەنیشان بدە
                       <span>{String(value)}</span>
                     ) : (
-                      // بقیه لینک بێت
                       <span
                         className="cursor-pointer underline hover:text-indigo-600"
                         onClick={() => navigate(`/field/${key}/${value}`)}
@@ -197,12 +197,12 @@ const Details = () => {
                         {String(value)}
                       </span>
                     )}
-                  </p>
+                  </div>
 
                   {/* hover line */}
                   <span
                     className="absolute bottom-0 right-0 h-1 w-0 bg-indigo-500
-                           group-hover:w-full transition-all duration-300 rounded-b-2xl"
+                             group-hover:w-full transition-all duration-300 rounded-b-2xl"
                   ></span>
                 </div>
               );
@@ -216,7 +216,7 @@ const Details = () => {
                    text-white rounded-2xl p-5 shadow-lg"
               >
                 <p className="text-xs opacity-90 mb-1 font-bold">
-                  {KURDISH_KEYS["zhmaray_tomar"]}
+                  {KURDISH_KEYS["zhmaray_tomar"] || "ژمارەی تۆمار"}
                 </p>
                 <p className="text-2xl font-extrabold tracking-wide">
                   {data.zhmaray_tomar}
@@ -238,7 +238,3 @@ const Details = () => {
 };
 
 export default Details;
-   
-
-
-

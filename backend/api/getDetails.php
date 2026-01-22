@@ -5,7 +5,7 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: *");
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// 🔹 بنکەی سەرەکی لینکەکان (دڵنیابە ئەم لینکە ڕاستە بۆ پڕۆژەکەت)
+// 🔹 بنکەی سەرەکی لینکەکان
 $BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
 
 // 🔹 Params
@@ -13,7 +13,7 @@ $type = $_GET['type'] ?? '';
 $id   = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 // 🔹 تەنها ڕێگە بەم تەیبڵانە بدە
-$allowed = ['govar', 'rojname','nama','photos'];
+$allowed = ['govar', 'rojname', 'nama', 'photos'];
 
 if (!in_array($type, $allowed)) {
     echo json_encode(['error' => 'Invalid type']);
@@ -44,18 +44,18 @@ if (!empty($data['files'])) {
     $filesArray = json_decode($data['files'], true);
     
     if (is_array($filesArray)) {
-        // دیاریکردنی فۆڵدەر بەپێی جۆری تەیبڵەکە
-        // ئەگەر وێنەکانت هەمووی لە یەک شوێنە، دەتوانیت تەنها بنووسیت 'uploads/'
-        $subFolder = ($type === 'govar') ? "uploads/govar/" : "uploads/rojname/";
+        // 🔹 دیاریکردنی فۆڵدەر بەپێی جۆری تەیبڵەکە بە شێوەیەکی داینامیکی
+        // تێبینی: دڵنیابە ناوی فۆڵدەرەکانت لەناو هۆستەکەدا بەم شێوەیەیە
+        $subFolder = "uploads/" . $type . "/"; 
         
         $fullPaths = [];
         foreach ($filesArray as $fileName) {
-            // دروستکردنی لینکی تەواو بۆ هەر وێنەیەک
+            // دروستکردنی لینکی تەواو
             $fullPaths[] = $BASE_URL . $subFolder . $fileName;
         }
         
-        // گۆڕینی فایلی ناو داتاکە بۆ لیستە نوێیەکە
-        $data['files'] = json_encode($fullPaths, JSON_UNESCAPED_UNICODE);
+        // ناردنەوەی لیستەکە وەک Array (پێویست بە json_encode ناکات لێرە چونکە لە کۆتاییدا هەموو داتاکە ئین کۆد دەکرێت)
+        $data['files'] = $fullPaths;
     }
 }
 
@@ -63,6 +63,3 @@ if (!empty($data['files'])) {
 $data['type'] = $type;
 
 echo json_encode($data, JSON_UNESCAPED_UNICODE);
-
-
-

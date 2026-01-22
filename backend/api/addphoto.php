@@ -55,7 +55,7 @@ $zhmaray_tomar = rand(1000, 9999);
 $stmt = $conn->prepare("
 INSERT INTO photos
 (photo_type, name, sal, photographer, capture_location, back_note, photo_place,
-description, owner, tagekan, extra_info, archive_path, file_path, dokhi_amanet, zhmaray_tomar)
+description, owner, tagekan, extra_info, archive_path, files, dokhi_amanet, zhmaray_tomar)
 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 ");
 

@@ -56,7 +56,7 @@ $stmt = $conn->prepare("
 INSERT INTO nama
 (jori_nerdar, nusari_nama, bo_kenardrawa, sal, qabare_nama, tebini,
 shweni_nardni_nama, jori_nama, tagekan, nawarok, bashi_nama,
-file_path, ziman, dokhi_amanet, zhmaray_tomar)
+files, ziman, dokhi_amanet, zhmaray_tomar)
 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 ");
 

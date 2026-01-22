@@ -67,7 +67,7 @@ CREATE TABLE photos (
   tagekan TEXT,
   extra_info TEXT,
   archive_path VARCHAR(255),
-  file_path LONGTEXT,
+  files LONGTEXT,
   zhmaray_tomar INT UNIQUE,
   dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە'
 );
@@ -84,7 +84,7 @@ CREATE TABLE photos (
   tagekan TEXT,
   nawarok TEXT,
   bashi_nama VARCHAR(255),
-  file_path LONGTEXT,
+  files LONGTEXT,
   ziman VARCHAR(50),
   zhmaray_tomar INT UNIQUE,
   dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە'
