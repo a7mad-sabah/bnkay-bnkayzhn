@@ -20,7 +20,7 @@
   "letter": "نامه",
   "magazine": "مجله",
   "book": "کتاب",
-
+  "EDIT": "ویرایش",
   "sociology": "جامعه‌شناسی",
   "science": "علم",
   "culture": "فرهنگ",
@@ -32,5 +32,4 @@
   "audio": "صدا",
   "video": "ویدیو",
   "newspaper": "روزنامه"
-  
 }

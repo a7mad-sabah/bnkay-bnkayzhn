@@ -4,11 +4,7 @@ header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
 /* ================= DB CONFIG ================= */
-$host = "localhost";
-$db   = "library_db";
-$user = "root";
-$pass = "";
-$charset = "utf8mb4";
+include "db.php";
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 

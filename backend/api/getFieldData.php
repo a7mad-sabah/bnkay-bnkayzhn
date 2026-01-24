@@ -1,29 +1,42 @@
 <?php
 header("Access-Control-Allow-Origin: *");
-header("Content-Type: application/json");
+header("Content-Type: application/json; charset=UTF-8");
 include "db.php";
 
-// ... بقیمانەکانی هەمان
+$field = $_GET['field'] ?? '';
+$value = $_GET['value'] ?? '';
 
-$field = $_GET['field'];
-$value = $_GET['value'];
+// 🔐 فیلدە ڕێگەپێدراوەکان
+$allowedFields = [
+  'naw','jori_balga','sal','sarnuser','xawen_imtiyaz',
+  'ziman','bash','nuseran','tagekan',
+  'photo_type','photographer','capture_location',
+  'nusari_nama','jori_nama'
+];
 
-// list of allowed fields for security
-$allowed = ['naw','jori_balga','sal','sarnuser','çapxana','ziman','bash','nuseran'];
-if(!in_array($field, $allowed)){
-    echo json_encode([]);
-    exit;
+if (!in_array($field, $allowedFields)) {
+  echo json_encode([]);
+  exit;
 }
 
-$stmt = $conn->prepare("SELECT * FROM govar WHERE $field = ?");
-$stmt->bind_param("s", $value);
-$stmt->execute();
-$result = $stmt->get_result();
+// 📦 هەموو تەیبڵەکان
+$tables = ['govar','rojname','nama','photos'];
 
-$data = [];
-while($row = $result->fetch_assoc()){
-    $data[] = $row;
+$results = [];
+
+foreach ($tables as $table) {
+  // ⚠️ چێکردنی ئەوەی فیلدەکە لە table ـەکەدا هەبێت
+  $check = $conn->query("SHOW COLUMNS FROM `$table` LIKE '$field'");
+  if ($check->num_rows === 0) continue;
+
+  $stmt = $conn->prepare("SELECT *, '$table' AS type FROM `$table` WHERE `$field` = ?");
+  $stmt->bind_param("s", $value);
+  $stmt->execute();
+  $res = $stmt->get_result();
+
+  while ($row = $res->fetch_assoc()) {
+    $results[] = $row;
+  }
 }
 
-echo json_encode($data);
-?>
+echo json_encode($results, JSON_UNESCAPED_UNICODE);

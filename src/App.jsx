@@ -32,6 +32,7 @@ import ChalakiDetails from "./pages/ChalakiDetails";
 import Serch from "./pages/Serch";
 import FieldPage from "../src/pages/FieldPage";
 import DetailsPage from "./pages/DetailsPage";
+import EditData from "./pages/EditData";
 const App = () => {
   return (
     <div className="font-myFont">
@@ -57,6 +58,7 @@ const App = () => {
           <Route path="/Files" element={<Files />} />
           <Route path="/Paragraphs" element={<Paragraphs />} />
           <Route path="/Newspapers" element={<Newspapers />} />
+          <Route path="/EditData" element={<EditData />} />
           <Route path="/Letters" element={<Letters />} />
           <Route path="/Magazines" element={<Magazines />} />
           <Route path="/Journals" element={<Journals />} />

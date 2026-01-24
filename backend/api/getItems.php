@@ -2,12 +2,8 @@
 header('Content-Type: application/json');
 header("Access-Control-Allow-Origin: *"); // بۆ کراس اوریجین، دەتوانرێت domain تاقیب بکەیت
 header("Access-Control-Allow-Methods: GET");
+include "db.php";
 
-// 🔹 Database connection
-$host = "localhost";
-$user = "root"; // یان username ی داتابەیسەکەت
-$password = ""; // password
-$dbname = "library_db"; // ناوی داتابەیس
 
 $conn = new mysqli($host, $user, $password, $dbname);
 

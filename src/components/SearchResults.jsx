@@ -1,7 +1,10 @@
+
+
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const SearchResults = ({ query }) => {
+const SearchResults = ({ query, type }) => {
   const [results, setResults] = useState([]);
   const navigate = useNavigate();
 
@@ -16,7 +19,7 @@ const SearchResults = ({ query }) => {
         const res = await fetch(
           `http://localhost/BINKAI-ZHIN/my-project/backend/api/search.php?q=${encodeURIComponent(
             query,
-          )}`,
+          )}${type ? `&type=${type}` : ""}`,
         );
 
         const data = await res.json();
@@ -28,7 +31,7 @@ const SearchResults = ({ query }) => {
     };
 
     fetchData();
-  }, [query]);
+  }, [query, type]);
 
   return (
     <div className="mt-6 flex flex-col items-center gap-3">
@@ -43,14 +46,11 @@ const SearchResults = ({ query }) => {
               {item.type === "govar" && "📰"}
               {item.type === "rojname" && "🗞️"}
               {item.type === "keteb" && "📘"}
-              {item.type === "photos" && "🖼️"} {/* تابی وێنە */}
-              {item.type === "nama" && "✉️"} {/* تابی نامە */}
+              {item.type === "photos" && "🖼️"}
+              {item.type === "nama" && "✉️"}
             </span>
 
             <div>
-              {/* =====================
-                   Conditional fields
-              ====================== */}
               {item.type === "nama" ? (
                 <>
                   <h3 className="font-semibold">{item.nusari_nama}</h3>
@@ -72,7 +72,6 @@ const SearchResults = ({ query }) => {
             </div>
           </div>
 
-          {/* ✅ نمایش تاگەکان */}
           {item.tagekan && (
             <div className="flex flex-wrap gap-2 mt-1">
               {item.tagekan.split(",").map((tag) => (

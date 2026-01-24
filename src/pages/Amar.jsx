@@ -15,15 +15,15 @@ import {
 
 const tabsData = [
   { key: "keteb", title: "کتێب", icon: Book },
-  { key: "govar", title: "گۆڤار", icon: Layers },
-  { key: "newspaper", title: "ڕۆژنامە", icon: Newspaper },
+  { key: "rojname", title: "ڕۆژنامە", icon: Newspaper },
+  { key: "file", title: "فایل", icon: File },
   { key: "dastnows", title: "دەستنوس", icon: FileText },
   { key: "deng", title: "دەنگ", icon: Mic },
   { key: "photos", title: "وێنە", icon: Image },
   { key: "video", title: "ڤیدیۆ", icon: Video },
-  { key: "file", title: "فایل", icon: File },
-  { key: "paragraph", title: "پەرەگراف", icon: FileText },
+  { key: "govar", title: "گۆڤار", icon: Newspaper },
   { key: "nama", title: "نامە", icon: Mail },
+  { key: "paragraph", title: "پەرەگراف", icon: FileText },
 ];
 
 const Amar = ({ onSelectType, selectedType }) => {

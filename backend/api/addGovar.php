@@ -6,7 +6,7 @@ header("Content-Type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit(0);
 
-$conn = new mysqli("localhost", "root", "", "library_db");
+include "db.php";
 $conn->set_charset("utf8mb4");
 if ($conn->connect_error) {
   echo json_encode(["status"=>"error","message"=>"DB error"]);

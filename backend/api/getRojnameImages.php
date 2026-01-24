@@ -1,11 +1,8 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: *");
+include "db.php";
 
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db   = "library_db";
 
 $conn = new mysqli($host, $user, $pass, $db);
 if ($conn->connect_error) {

@@ -2,12 +2,8 @@
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
+include "db.php";
 
-$host = "localhost";
-$db   = "library_db";   // 👈 ناوی داتابەیسەکەت
-$user = "root";
-$pass = "";
-$charset = "utf8mb4";
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 

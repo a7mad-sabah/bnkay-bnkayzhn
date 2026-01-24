@@ -12,7 +12,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 /* ===== تابلەکان ===== */
 $tables = [
     "govar"      => "govar",
-    "newspaper"  => "rojnama",
+    "rojname"  => "rojname",
     "keteb"      => "keteb",
     "dastnows"   => "dastnows",
     "deng"       => "deng",

@@ -31,6 +31,6 @@
   "business": "Business",
   "professional": "Professional",
   "education": "Education",
-    "newspaper":"newspaper"
-
+  "EDIT": "EDIT",
+  "newspaper": "newspaper"
 }

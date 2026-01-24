@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="max-w-6xl mx-auto px-4 py-10 flex flex-col gap-6 items-center">
         {/* Brand */}
         <h2 className="text-2xl font-bold text-white tracking-wide">
-          Bnkai Zhin
+         بنکەی ژیــــن
         </h2>
 
         {/* Copyright */}

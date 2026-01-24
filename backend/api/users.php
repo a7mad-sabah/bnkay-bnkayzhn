@@ -2,6 +2,7 @@
 include "db.php";   // پەیوەندی بە db.php
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");  // بۆ React
+include "db.php";
 
 $result = $conn->query("SELECT * FROM users");
 $data = [];

@@ -136,89 +136,78 @@ const Details = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* 🔹 لای ڕاست: زانیارییەکان */}
+        {/* 🔹 لای ڕاست: زانیارییەکان (Modern Classic Design) */}
         <div className="space-y-6" dir="rtl">
-          <h2 className="font-extrabold text-2xl text-gray-800 flex items-center gap-2">
+          <h2 className="text-xl font-extrabold text-gray-800 flex items-center gap-2">
             <span className="w-2 h-2 bg-indigo-600 rounded-full"></span>
             زانیارییەکان
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-1 gap-4">
+          <div className="space-y-3">
             {Object.entries(data).map(([key, value]) => {
               if (["id", "type", "files", "zhmaray_tomar"].includes(key))
                 return null;
               if (!value || value === "null") return null;
 
+              const isLinkable = ![
+                "tagekan",
+                "dokhi_amanet",
+                "taybatmendi",
+                "zmara_para",
+                "nrx",
+                "zmara",
+                "xawen_imtiyaz",
+                "nawnishani_dwom",
+                "zhmaray_tomar",
+                "nawarok",
+                "qabare_nama",
+                "tebini",
+                "back_note",
+                "archive_path",
+                "extra_info",
+                "owner",
+                "tags",
+              ].includes(key);
+
               return (
                 <div
                   key={key}
-                  className="group relative bg-white/80 backdrop-blur
-                       border border-gray-200 rounded-2xl p-4
-                       shadow-sm hover:shadow-md
-                       transition-all duration-300"
+                  className="bg-white border border-gray-200 rounded-xl p-4
+                     shadow-sm hover:shadow-md transition"
                 >
-                  {/* label */}
-                  <span
-                    className="absolute -top-3 right-4
-                         bg-indigo-600 text-white
-                         text-[10px] font-bold
-                         px-3 py-1 rounded-full
-                         shadow"
-                  >
+                  {/* Label */}
+                  <div className="text-xs font-bold text-gray-500 mb-1">
                     {KURDISH_KEYS[key] || key}
-                  </span>
-
-                  {/* value as link (filtered) */}
-                  <div className="text-gray-900 font-semibold text-sm leading-relaxed mt-2">
-                    {[
-                      "tagekan",
-                      "dokhi_amanet",
-                      "taybatmendi",
-                      "zmara_para",
-                      "nrx",
-                      "zmara",
-                      "xawen_imtiyaz",
-                      "nawnishani_dwom",
-                      "zhmaray_tomar",
-                      "nawarok",
-                      "qabare_nama",
-                      "tebini",
-                      "back_note",
-                      "archive_path",
-                      "extra_info",
-                      "owner",
-                      "tags",
-                    ].includes(key) ? (
-                      <span>{String(value)}</span>
-                    ) : (
-                      <span
-                        className="cursor-pointer underline hover:text-indigo-600"
-                        onClick={() => navigate(`/field/${key}/${value}`)}
-                      >
-                        {String(value)}
-                      </span>
-                    )}
                   </div>
 
-                  {/* hover line */}
-                  <span
-                    className="absolute bottom-0 right-0 h-1 w-0 bg-indigo-500
-                             group-hover:w-full transition-all duration-300 rounded-b-2xl"
-                  ></span>
+                  {/* Value */}
+                  <div
+                    className={`text-gray-900 text-sm leading-relaxed
+                        break-words whitespace-pre-wrap
+                        ${
+                          isLinkable
+                            ? "cursor-pointer text-indigo-700 hover:underline"
+                            : ""
+                        }`}
+                    onClick={() => {
+                      if (isLinkable) {
+                        navigate(`/field/${key}/${value}`);
+                      }
+                    }}
+                  >
+                    {String(value)}
+                  </div>
                 </div>
               );
             })}
 
-            {/* 🔹 ژمارەی تۆمار (Highlight Card) */}
+            {/* 🔹 ژمارەی تۆمار (Elegant Highlight) */}
             {data.zhmaray_tomar && (
-              <div
-                className="relative col-span-full
-                   bg-gradient-to-br from-indigo-600 to-purple-600
-                   text-white rounded-2xl p-5 shadow-lg"
-              >
-                <p className="text-xs opacity-90 mb-1 font-bold">
-                  {KURDISH_KEYS["zhmaray_tomar"] || "ژمارەی تۆمار"}
+              <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                <p className="text-xs font-bold text-indigo-600 mb-1">
+                  {KURDISH_KEYS["zhmaray_tomar"]}
                 </p>
-                <p className="text-2xl font-extrabold tracking-wide">
+                <p className="text-xl font-extrabold text-indigo-800">
                   {data.zhmaray_tomar}
                 </p>
               </div>
