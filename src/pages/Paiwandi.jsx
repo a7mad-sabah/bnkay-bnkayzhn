@@ -1,5 +1,6 @@
 import React from "react";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { BASE_URL } from "../config/api";
 
 const Paiwandi = () => {
   return (

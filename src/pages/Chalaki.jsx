@@ -1,6 +1,7 @@
 import React from "react";
 import { Calendar, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../config/api";
 
 const Chalaki = () => {
   const navigate = useNavigate();
@@ -43,11 +44,11 @@ const Chalaki = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-14 px-6" dir="rtl">
+    <div className="min-h-screen bg-gray-700 py-14 px-6" dir="rtl">
       {/* --- سەردێر --- */}
       <div className="max-w-6xl mx-auto text-center mb-10">
-        <h1 className="text-4xl font-bold text-gray-800 mb-3">چالاکیەکان</h1>
-        <p className="text-gray-500">
+        <h1 className="text-4xl font-bold text-white mb-3">چالاکیەکان</h1>
+        <p className="text-white">
           لێرە دەتوانیت زانیاری سەربە چالاکیە نوێکان و ڕووداوەکانی ئێمە وەربگری.
         </p>
       </div>

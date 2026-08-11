@@ -8,7 +8,7 @@
   "published": "بڵاوکراوەی بنکە",
   "ADD": "زیادکردن",
 
-  "photo": "فۆتۆ",
+  "photos": "وێنە",
   "manuscript": "دەستنووس",
   "journal": "ڕۆژنامە",
   "file": "فایل",
@@ -16,7 +16,7 @@
   "letter": "نامە",
   "magazine": "گۆڤار",
   "book": "کتێب",
-
+  "handwritten": "دەستنوس",
   "audio": "دەنگ",
   "video": "ڤیدیۆ",
   "sociology": "کۆمەڵناسی",
@@ -28,5 +28,66 @@
   "professional": "پیشەیی",
   "education": "عیلمی و فێرکاری",
   "EDIT": "چاکسازی",
-  "newspaper": "ڕۆژنامە"
+  "newspaper": "ڕۆژنامە",
+
+  "loading": "چاوەڕوان بە...",
+  "noData": "هیچ داتایەک نەدۆزرایەوە",
+  "back": "گەڕانەوە",
+  "goBack": "گەڕانەوە بۆ دواوە",
+  "searchResultsFor": "ئەنجامەکانی گەڕان بۆ",
+  "from": "لە",
+  "to": "بۆ",
+
+  "common": {
+    "loading": "چاوەڕوان بە...",
+    "noData": "داتایەک نەدۆزرایەوە!",
+    "goBack": "گەڕانەوە"
+  },
+  "details": {
+    "info": "زانیارییەکان"
+  },
+  "fields": {
+    "naw": "ناو",
+    "sal": "ساڵ",
+    "jori_balga": "جۆری بەڵگە",
+    "sarnuser": "سەرنوسەر",
+    "xawen_imtiyaz": "خاوەن ئیمتیاز",
+    "zmara": "ژمارە",
+    "nrx": "نرخ",
+    "nawnishani_dwom": "ناونیشانی دووەم",
+    "zmara_para": "ژمارەی پەڕە",
+    "çapxana": "چاپخانە",
+    "ziman": "زمان",
+    "bash": "بەش",
+    "taybatmendi": "تایبەتمەندی",
+    "nuseran": "نووسەران",
+    "dokhi_amanet": "دۆخی ئامانەت",
+    "zhmaray_tomar": "ژمارەی تۆمار",
+    "tagekan": "تاگەکان",
+    "name": "ناو",
+    "photo_type": "جۆری وێنە",
+    "photographer": "وێنەگر",
+    "capture_location": "شوێنی گرتنی وێنە",
+    "back_note": "تێبینی پشت وێنە",
+    "photo_place": "قەبارەی وێنە",
+    "owner": "خاوەنی وێنە",
+    "tags": "تاگەکان",
+    "extra_info": "زانیاری زیاتر",
+    "archive_path": "ئەرشیفی وێنە",
+    "jori_nerdar": "جۆری نێردەر",
+    "nusari_nama": "نووسەری نامە",
+    "bo_kenardrawa": "بۆ کێ نێردراوە",
+    "description": "ناوەڕۆکی وێنە",
+    "qabare_nama": "قەبارەی نامە",
+    "tebini": "تێبینی",
+    "shweni_nardni_nama": "شوێنی ناردنی نامە",
+    "jori_nama": "جۆری نامە",
+    "nawarok": "ناوەڕۆک",
+    "bashi_nama": "بەشی نامە"
+  }
 }
+
+
+
+
+

@@ -7,7 +7,7 @@ import Logo from "../pages/Logo";
 const Navbar = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-
+ 
   const languages = [
     { code: "ku", name: "KD" },
     { code: "ar", name: "Ar" },
@@ -59,7 +59,7 @@ const Navbar = () => {
 
       <Logo />
       <div className="mt-6 font-myFont flex justify-center">
-        <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow shadow-indigo-200 max-w-6xl mx-auto w-full bg-white rounded-xl relative">
+        <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow shadow-indigo-200 max-w-6xl mx-auto w-full bg-gray-700 rounded-xl relative">
           {/* ---- Left: User Icon ---- */}
           <div className="relative">
             {isAdmin ? (
@@ -69,7 +69,7 @@ const Navbar = () => {
                   alert("🔄 گەڕایەوە بۆ باری یوزەر");
                   navigate("/");
                 }}
-                className="cursor-pointer hover:text-indigo-600 relative"
+                className="cursor-pointer hover:text-indigo-600 relative text-white"
               >
                 دەرچوون
               </button>
@@ -78,7 +78,7 @@ const Navbar = () => {
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="cursor-pointer hover:text-indigo-600 relative"
               >
-                <User size={26} />
+                <User size={26} className="text-white" />
                 {showUserMenu && (
                   <div className="absolute left-0 mt-2 bg-white shadow-lg rounded-md w-32 border border-gray-200 z-50">
                     <button
@@ -88,7 +88,7 @@ const Navbar = () => {
                       }}
                       className="w-full text-left px-3 py-2 hover:bg-gray-100"
                     >
-                      User
+                      {t("User")}{" "}
                     </button>
                     <button
                       onClick={() => {
@@ -97,7 +97,7 @@ const Navbar = () => {
                       }}
                       className="w-full text-left px-3 py-2 hover:bg-gray-100"
                     >
-                      Admin
+                      {t("Admin")}
                     </button>
                   </div>
                 )}
@@ -105,109 +105,46 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* --- Social Media (Left Side) --- */}
-          {/* <div className="flex items-center gap-6">
-            <a
-              href="https://www.facebook.com/prebuiltui"
-              target="_blank"
-              rel="noreferrer"
-              className=" hover:text-indigo-600 transition duration-300"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-facebook hover:scale-110 transition-transform"
-              >
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3.64l.36-4h-4V7a1 1 0 0 1 1-1h3z" />
-              </svg>
-            </a>
-
-            <a
-              href="https://www.instagram.com/prebuiltui"
-              target="_blank"
-              rel="noreferrer"
-              className=" hover:text-indigo-600 transition duration-300"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-instagram hover:scale-110 transition-transform"
-              >
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" x2="17.5" y1="6.5" y2="6.5" />
-              </svg>
-            </a>
-
-            <a
-              href="https://www.youtube.com/@prebuiltui"
-              target="_blank"
-              rel="noreferrer"
-              className=" hover:text-indigo-600 transition duration-300"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-youtube hover:scale-110 transition-transform"
-              >
-                <path d="M2.5 8.5c.2-1.6 1.3-2.9 2.9-3.1 3.7-.4 10.5-.4 14.2 0 1.6.2 2.7 1.5 2.9 3.1.3 2.2.3 5.8 0 8-.2 1.6-1.3 2.9-2.9 3.1-3.7.4-10.5.4-14.2 0-1.6-.2-2.7-1.5-2.9-3.1a57 57 0 0 1 0-8Z" />
-                <path d="m10 15 5-3-5-3v6z" />
-              </svg>
-            </a>
-          </div> */}
-
           {/* ---- Center: Navigation ---- */}
           <nav className="flex items-center gap-6 text-gray-900 text-sm font-normal">
             {isAdmin && (
               <>
-                <Link className="hover:text-indigo-600" to="/EditData">
+                <Link
+                  className="hover:text-indigo-600 text-white "
+                  to="/EditData"
+                >
                   {t("EDIT")}{" "}
                   {/* دەتوانی لە فایلە ترانسلەیتەکانت کلیلێکی "EDIT" زیاد بکەیت */}
                 </Link>
-                <Link className="hover:text-indigo-600" to="/AddData">
+                <Link
+                  className="hover:text-indigo-600 text-white"
+                  to="/AddData"
+                >
                   {t("ADD")}
                 </Link>
                 {/* تابێکی نوێ بۆ چاکسازی */}
               </>
             )}
 
-            <Link className="hover:text-indigo-600" to="/Blawkrawa">
+            <Link className="hover:text-indigo-600 text-white " to="/Blawkrawa">
               {t("published")}
             </Link>
-            <Link className="hover:text-indigo-600" to="/ktebxana">
+            <Link className="hover:text-indigo-600 text-white" to="/ktebxana">
               {t("library")}
             </Link>
-            <Link className="hover:text-indigo-600" to="/Chalaki">
+            <Link className="hover:text-indigo-600 text-white" to="/Chalaki">
               {t("activity")}
             </Link>
-            <Link className="hover:text-indigo-600 font-myFont" to="/">
+            <Link
+              className="hover:text-indigo-600 font-myFont text-white"
+              to="/"
+            >
               {t("home")}
             </Link>
           </nav>
 
           {/* ---- Right: Language ---- */}
-          <div className="relative text-sm">
+          <div className="relative text-sm  ">
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="group flex items-center justify-between w-24 text-left px-2 py-2 border rounded bg-white text-gray-700 border-gray-300 shadow-sm hover:bg-gray-50"

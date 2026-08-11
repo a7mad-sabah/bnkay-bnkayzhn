@@ -1,6 +1,7 @@
 import React from "react";
 import logo from "../assets/logo.png";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../config/api";
 
 const Logo = () => {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ const Logo = () => {
       {/* <p className="text-xs text-slate-500 font-medium tracking-wide">
         ژین – بنکەی زانست و فێرکاری
       </p> */}
-      <p className="text-xs text-neutral-800 font-medium tracking-wide">
+      <p className="text-xs text-white font-medium tracking-wide">
 بنکەی بەڵگاندن و لێکۆڵینەوەی ژین       </p>
     </div>
   );

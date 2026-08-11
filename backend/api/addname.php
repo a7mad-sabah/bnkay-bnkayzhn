@@ -15,7 +15,7 @@ if ($conn->connect_error) {
 }
 
 /* ===== DATA ===== */
-$jori_nerdar         = $_POST['jori_nerdar'] ?? '';
+// $jori_nerdar         = $_POST['jori_nerdar'] ?? '';
 $nusari_nama         = $_POST['nusari_nama'] ?? '';
 $bo_kenardrawa       = $_POST['bo_kenardrawa'] ?? '';
 $sal                 = $_POST['sal'] ?? '';

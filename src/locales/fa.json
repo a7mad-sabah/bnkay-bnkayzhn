@@ -11,8 +11,8 @@
   "welcome": "به وب‌سایت ما خوش آمدید",
   "footer_text": "تمام حقوق محفوظ است",
   "ADD": "اضافه کردن",
-
-  "photo": "عکس",
+  "handwritten": "دست‌نویس",
+  "photos": "عکس",
   "manuscript": "دست‌نوشته",
   "journal": "روزنامه",
   "file": "فایل",
@@ -31,5 +31,85 @@
   "education": "آموزش",
   "audio": "صدا",
   "video": "ویدیو",
-  "newspaper": "روزنامه"
+  "newspaper": "روزنامه",
+
+
+  "loading": "لطفاً صبر کنید...",
+  "noData": "هیچ داده‌ای یافت نشد",
+  "back": "بازگشت",
+  "goBack": "بازگشت به عقب",
+  "searchResultsFor": "نتایج جستجو برای",
+  "from": "از",
+  "to": "به",
+
+
+
+  "common": {
+    "loading": "در حال بارگذاری...",
+    "noData": "هیچ داده‌ای پیدا نشد!",
+    "goBack": "بازگشت"
+  },
+  "details": {
+    "info": "جزئیات"
+  },
+  "fields": {
+    "naw": "نام",
+    "sal": "سال",
+    "jori_balga": "نوع سند",
+    "sarnuser": "سردبیر",
+    "xawen_imtiyaz": "صاحب امتیاز",
+    "zmara": "شماره",
+    "nrx": "قیمت",
+    "nawnishani_dwom": "آدرس دوم",
+    "zmara_para": "شماره صفحه",
+    "çapxana": "چاپخانه",
+    "ziman": "زبان",
+    "bash": "بخش",
+    "taybatmendi": "تخصص",
+    "nuseran": "نویسندگان",
+    "dokhi_amanet": "وضعیت امانت",
+    "zhmaray_tomar": "شماره ثبت",
+    "tagekan": "برچسب‌ها",
+    "name": "نام",
+    "photo_type": "نوع عکس",
+    "photographer": "عکاس",
+    "capture_location": "محل ثبت عکس",
+    "back_note": "یادداشت پشت عکس",
+    "photo_place": "اندازه عکس",
+    "description": "توضیحات",
+    "owner": "مالک",
+    "tags": "برچسب‌ها",
+    "extra_info": "اطلاعات بیشتر",
+    "archive_path": "مسیر آرشیو",
+    "jori_nerdar": "نوع فرستنده",
+    "nusari_nama": "نویسنده نامه",
+    "bo_kenardrawa": "ارسال شده به",
+    "qabare_nama": "اندازه نامه",
+    "tebini": "یادداشت",
+    "shweni_nardni_nama": "محل ارسال نامه",
+    "jori_nama": "نوع نامه",
+    "nawarok": "محتوا",
+    "bashi_nama": "بخش نامه"
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

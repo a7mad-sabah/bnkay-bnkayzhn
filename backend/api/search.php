@@ -28,17 +28,21 @@ $data = [];
    Allowed tables (SECURITY)
 ========================= */
 $allowedTables = [
-  "govar"     => ["table" => "govar", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "rojname"   => ["table" => "rojname", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "keteb"     => ["table" => "keteb", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "dastnows"  => ["table" => "dastnows", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "deng"      => ["table" => "deng", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "photos"    => ["table" => "photos", "fields" => ["id","name","sal","tagekan"]], // وێنە
-  "video"     => ["table" => "video", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "file"      => ["table" => "file", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "paragraph" => ["table" => "paragraph", "fields" => ["id","naw","sarnuser","tagekan"]],
-  "nama"      => ["table" => "nama", "fields" => ["id","nusari_nama","sal","ziman","tagekan"]], // نامە
+  "govar"     => ["table" => "govar", "fields" => ["id","naw","zmara"]],
+  "rojname"   => ["table" => "rojname", "fields" => ["id","naw","sarnuser"]],
+  "keteb"     => ["table" => "keteb", "fields" => ["id","naw","sarnuser"]],
+  "dastnows"  => ["table" => "dastnows", "fields" => ["id","naw","sarnuser"]],
+  "deng"      => ["table" => "deng", "fields" => ["id","naw","sarnuser"]],
+  "photos"    => ["table" => "photos", "fields" => ["id","name","sal"]], // وێنە
+  "video"     => ["table" => "video", "fields" => ["id","naw","sarnuser"]],
+  "file"      => ["table" => "file", "fields" => ["id","naw","sarnuser"]],
+  "paragraph" => ["table" => "paragraph", "fields" => ["id","naw","sarnuser"]],
+  "nama"      => ["table" => "nama", "fields" => ["id","nusari_nama","bo_kenardrawa"]], // نامە
 ];
+
+
+
+
 
 /* =========================
    Base query builder

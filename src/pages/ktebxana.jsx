@@ -1,8 +1,9 @@
 import React from "react";
+import { BASE_URL } from "../config/api";
 
 const Ktebxana = () => {
   return (
-    <div className="pt-16 pb-20 px-6 bg-gray-50 min-h-screen font-myFont">
+    <div className="pt-16 pb-20 px-6 bg-gray-700 min-h-screen font-myFont">
       <div
         dir="rtl"
         className="max-w-4xl mx-auto bg-white p-10 rounded-2xl shadow-lg"

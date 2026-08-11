@@ -1,4 +1,25 @@
 {
+
+
+
+
+  
+  "loading": "يرجى الانتظار...",
+  "noData": "لم يتم العثور على أي بيانات",
+  "back": "رجوع",
+  "goBack": "العودة للخلف",
+  "searchResultsFor": "نتائج البحث عن",
+  "from": "من",
+  "to": "إلى",
+
+
+
+
+
+
+
+
+
   "home": "الرئيسية",
   "about": "حول",
   "contact": "اتصل بنا",
@@ -8,7 +29,7 @@
   "activity": "الأنشطة",
   "ADD": "يضيف",
   "EDIT": "يحرر",
-  "photo": "صورة",
+  "photos": "صورة",
   "manuscript": "مخطوطة",
   "journal": "جريدة",
   "file": "ملف",
@@ -16,7 +37,7 @@
   "letter": "رسالة",
   "magazine": "مجلة",
   "book": "كتاب",
-
+  "handwritten": "مخطوطة",
   "audio": "صوت",
   "video": "فيديو",
   "sociology": "علم الاجتماع",
@@ -27,5 +48,53 @@
   "business": "أعمال",
   "professional": "مهني",
   "education": "تعليم",
-  "newspaper": "صحيفة"
+  "newspaper": "صحيفة",
+  "common": {
+    "loading": "جارٍ التحميل...",
+    "noData": "لم يتم العثور على بيانات!",
+    "goBack": "رجوع"
+  },
+  "details": {
+    "info": "المعلومات"
+  },
+  "fields": {
+    "naw": "الاسم",
+    "sal": "السنة",
+    "jori_balga": "نوع الوثيقة",
+    "sarnuser": "رئيس التحرير",
+    "xawen_imtiyaz": "صاحب الامتياز",
+    "zmara": "الرقم",
+    "nrx": "السعر",
+    "nawnishani_dwom": "العنوان الثاني",
+    "zmara_para": "رقم الصفحة",
+    "çapxana": "المطبعة",
+    "ziman": "اللغة",
+    "bash": "القسم",
+    "taybatmendi": "التخصص",
+    "nuseran": "المؤلفون",
+    "dokhi_amanet": "حالة الإعارة",
+    "zhmaray_tomar": "رقم السجل",
+    "tagekan": "الوسوم",
+    "name": "الاسم",
+    "photo_type": "نوع الصورة",
+    "photographer": "المصور",
+    "capture_location": "مكان التقاط الصورة",
+    "back_note": "ملاحظة خلف الصورة",
+    "photo_place": "حجم الصورة",
+    "description": "الوصف",
+    "owner": "المالك",
+    "tags": "الوسوم",
+    "extra_info": "معلومات إضافية",
+    "archive_path": "مسار الأرشيف",
+    "jori_nerdar": "نوع المرسل",
+    "nusari_nama": "كاتب الرسالة",
+    "bo_kenardrawa": "مرسلة إلى",
+    "qabare_nama": "حجم الرسالة",
+    "tebini": "ملاحظات",
+    "shweni_nardni_nama": "مكان إرسال الرسالة",
+    "jori_nama": "نوع الرسالة",
+    "nawarok": "المحتوى",
+    "bashi_nama": "قسم الرسالة"
+  }
+
 }

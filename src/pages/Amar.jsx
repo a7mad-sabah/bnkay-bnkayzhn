@@ -12,21 +12,24 @@ import {
   File,
   Mail,
 } from "lucide-react";
+import { BASE_URL } from "../config/api";
+import { useTranslation } from "react-i18next";
 
 const tabsData = [
-  { key: "keteb", title: "کتێب", icon: Book },
-  { key: "rojname", title: "ڕۆژنامە", icon: Newspaper },
-  { key: "file", title: "فایل", icon: File },
-  { key: "dastnows", title: "دەستنوس", icon: FileText },
-  { key: "deng", title: "دەنگ", icon: Mic },
-  { key: "photos", title: "وێنە", icon: Image },
-  { key: "video", title: "ڤیدیۆ", icon: Video },
-  { key: "govar", title: "گۆڤار", icon: Newspaper },
-  { key: "nama", title: "نامە", icon: Mail },
-  { key: "paragraph", title: "پەرەگراف", icon: FileText },
+  { key: "keteb", titleKey: "book", icon: Book },
+  { key: "rojname", titleKey: "newspaper", icon: Newspaper },
+  { key: "file", titleKey: "file", icon: File },
+  { key: "dastnows", titleKey: "handwritten", icon: FileText },
+  { key: "deng", titleKey: "audio", icon: Mic },
+  { key: "photos", titleKey: "photos", icon: Image },
+  { key: "video", titleKey: "video", icon: Video },
+  { key: "govar", titleKey: "magazine", icon: Newspaper },
+  { key: "nama", titleKey: "letter", icon: Mail },
+  { key: "paragraph", titleKey: "paragraph", icon: FileText },
 ];
 
 const Amar = ({ onSelectType, selectedType }) => {
+  const { t, i18n } = useTranslation();
   const initialCounts = Object.fromEntries(tabsData.map((t) => [t.key, 0]));
 
   const [counts, setCounts] = useState(initialCounts);
@@ -35,9 +38,11 @@ const Amar = ({ onSelectType, selectedType }) => {
   useEffect(() => {
     const fetchCounts = async () => {
       try {
-        const res = await fetch(
-          "http://localhost/BINKAI-ZHIN/my-project/backend/api/getCount.php",
-        );
+        // const res = await fetch(
+        const res = await fetch(`${BASE_URL}getCount.php`);
+
+        //   "http://localhost/BINKAI-ZHIN/my-project/backend/api/getCount.php",
+        // );
         const data = await res.json();
 
         if (data.status === "success") {
@@ -58,7 +63,8 @@ const Amar = ({ onSelectType, selectedType }) => {
     fetchCounts();
   }, []);
 
-  if (loading) return <p className="text-center mt-10">چاوەڕوانبە...</p>;
+  
+  if (loading) return <p className="text-center mt-10 text-white ">چاوەڕوانبە...</p>;
 
   const handleClick = (key) => {
     // 🔁 دووبارە کلیک = unselect
@@ -71,7 +77,7 @@ const Amar = ({ onSelectType, selectedType }) => {
 
   return (
     <div
-      className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-3 p-2"
+      className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-3 p-2 text-white"
       dir="rtl"
     >
       {tabsData.map((item) => {
@@ -83,12 +89,13 @@ const Amar = ({ onSelectType, selectedType }) => {
             key={item.key}
             onClick={() => handleClick(item.key)}
             className={`
-              bg-white rounded-lg p-2
+              bg-gray-700 rounded-lg p-2
               flex flex-col items-center gap-1
               transition
+              text-white
               ${
                 isActive
-                  ? "border border-indigo-600 shadow-md scale-[1.03]"
+                  ? "border border-white shadow-md scale-[1.03]"
                   : "shadow-sm hover:scale-[1.02]"
               }
             `}
@@ -96,12 +103,12 @@ const Amar = ({ onSelectType, selectedType }) => {
             {/* Icon */}
             <Icon
               size={22}
-              className={isActive ? "text-indigo-600" : "text-gray-500"}
+              className={isActive ? "text-white" : "text-white"}
             />
 
             {/* Text */}
-            <h3 className="text-[11px] text-gray-600 text-center leading-tight">
-              {item.title}
+            <h3 className="text-[11px] text-white text-center leading-tight">
+              {t(item.titleKey)}
             </h3>
 
             <p className="text-sm font-bold text-center">{counts[item.key]}</p>

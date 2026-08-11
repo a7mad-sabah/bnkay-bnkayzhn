@@ -33,6 +33,7 @@ import Serch from "./pages/Serch";
 import FieldPage from "../src/pages/FieldPage";
 import DetailsPage from "./pages/DetailsPage";
 import EditData from "./pages/EditData";
+
 const App = () => {
   return (
     <div className="font-myFont">

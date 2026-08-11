@@ -11,5 +11,16 @@
 
 }
    * {
-                    font-family: 'font-myFont';
-                }
+
+body {
+  @apply bg-gray-700  font-myFont;
+
+
+
+
+  user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+
+
+}                }

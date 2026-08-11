@@ -1,5 +1,6 @@
 import React from "react";
 import { Newspaper, BookOpen, PenSquare } from "lucide-react";
+import { BASE_URL } from "../config/api";
 
 const Blawkrawa = () => {
   const posts = [
@@ -48,8 +49,8 @@ const Blawkrawa = () => {
 
       {/* سەردێڕ */}
       <div className="text-center mb-10">
-        <h1 className="text-4xl font-bold text-indigo-700">بڵاوکراوەکان</h1>
-        <p className="text-slate-500 max-w-2xl mx-auto mt-2">
+        <h1 className="text-4xl font-bold text-white">بڵاوکراوەکان</h1>
+        <p className="text-white max-w-2xl mx-auto mt-2">
           لێرە دەتوانیت نوێترین بڵاوکراوەکان و کتێب و ڕۆژنامە و توێژینەوەی
           زانستی بدۆزیتەوە کە لە بنکەی کتێبخانەکەمانەوە دەنشرێن.
         </p>
@@ -87,7 +88,7 @@ const Blawkrawa = () => {
       </div>
 
       {/* بەشی ئەنجام */}
-      <div className="text-center mt-16 mb-10">
+      {/* <div className="text-center mt-16 mb-10">
         <h2 className="text-2xl font-semibold text-indigo-700 mb-3">
           پەیوەندیمان پێوە بکە
         </h2>
@@ -96,7 +97,7 @@ const Blawkrawa = () => {
           بنکەی ئێمە، دەتوانیت پەیوەندیمان پێوە بکەیت و بە بەشێکی ئاکتیڤی
           کتێبخانەکە ببیت.
         </p>
-      </div>
+      </div> */}
     </div>
   );
 };

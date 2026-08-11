@@ -2,7 +2,7 @@ import React from "react";
 
 const SearchBox = ({ query, setQuery }) => {
   return (
-    <div className="flex justify-center mt-10">
+    <div className="flex justify-center mt-10 text-white">
       <input
         type="text"
         placeholder="🔍 گەڕان ..."

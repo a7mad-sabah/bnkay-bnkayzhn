@@ -4,7 +4,9 @@
 
 
 
+
 import React, { useState } from "react";
+import { BASE_URL } from "../config/api";
 
 /* ================= NUMBER CONVERT ================= */
 const EN_TO_KU = {
@@ -44,7 +46,8 @@ const tabsData = [
   {
     label: "گۆڤار",
     key: "govar",
-    api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addGovar.php",
+    // api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addGovar.php",
+    api: `${BASE_URL}addGovar.php`,
     fields: {
       naw: "",
       jori_balga: "",
@@ -69,7 +72,8 @@ const tabsData = [
   {
     label: "ڕۆژنامە",
     key: "newspaper",
-    api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addRojnama.php",
+    // api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addRojnama.php",
+    api: `${BASE_URL}addRojnama.php`,
     fields: {
       naw: "",
       jori_balga: "",
@@ -94,7 +98,8 @@ const tabsData = [
   {
     label: "وێنە",
     key: "photos",
-    api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addphoto.php",
+    // api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addphoto.php",
+    api: `${BASE_URL}addphoto.php`,
     fields: {
       photo_type: "",
       name: "",
@@ -116,9 +121,10 @@ const tabsData = [
   {
     label: "نامە",
     key: "nama",
-    api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addname.php",
+    // api: "http://localhost/BINKAI-ZHIN/my-project/backend/api/addname.php",
+    api: `${BASE_URL}addname.php`,
     fields: {
-      jori_nerdar: "",
+      // jori_nerdar: "",
       nusari_nama: "",
       bo_kenardrawa: "",
       sal: "",
@@ -135,9 +141,6 @@ const tabsData = [
       zhmaray_tomar: "", // <-- ژمارەی تۆمار
     },
   },
-  
-
-  
 ];
 
 /* ================= LABELS ================= */
@@ -213,11 +216,10 @@ const SimpleTabs = () => {
     }
 
     const cleanTags = fields.tagekan
-      .split(" ")
+      .split(/[،,]+/) // ✅ تەنها کامای عەرەبی و ئینگلیزی
       .map((t) => t.replace("#", "").trim())
       .filter(Boolean)
-      .join(",");
-
+      .join("، "); // دوبارە بە کاما کوردی
     const form = new FormData();
 
     Object.entries(fields).forEach(([key, value]) => {
@@ -233,29 +235,30 @@ const SimpleTabs = () => {
     fetch(tab.api, { method: "POST", body: form })
       .then((res) => res.json())
       .then((data) => {
-      if (data.status === "success") {
-        alert("✅ نوێکراوە بە سەرکەوتوویی");
-        setFormData((prev) => ({
-          ...prev,
-          [tab.key]: {
-            ...tab.fields,
-            zhmaray_tomar: data.data.zhmaray_tomar,
-          },
-        }));
-      } else {
-        alert(data.message || "❌ هەڵە ڕوویدا");
-      }
+        if (data.status === "success") {
+          alert("✅ نوێکراوە بە سەرکەوتوویی");
+          setFormData((prev) => ({
+            ...prev,
+            [tab.key]: {
+              ...tab.fields,
+              zhmaray_tomar: data.data.zhmaray_tomar,
+            },
+          }));
+        } else {
+          alert(data.message || "❌ هەڵە ڕوویدا");
+        }
       })
       .catch(() => alert("❌ کێشەی پەیوەندی API"));
   };
 
+  /* ================= RENDER FIELD ================= */
   const renderField = (field, fields) => {
     if (field === "zhmaray_tomar") return null;
 
     if (["tagekan", "taybatmendi", "nuseran"].includes(field)) {
       return (
         <div key={field} className="space-y-1">
-          <label className="text-sm font-medium">{labelsKU[field]}</label>
+          <label className="text-sm font-medium text-white">{labelsKU[field]}</label>
           <textarea
             className="w-full p-2 border rounded h-24"
             value={fields[field]}
@@ -268,14 +271,20 @@ const SimpleTabs = () => {
     if (field === "dokhi_amanet") {
       return (
         <div key={field} className="space-y-1">
-          <label className="text-sm font-medium">{labelsKU[field]}</label>
+          <label className="text-sm font-medium text-white">
+            {labelsKU[field]}
+          </label>
           <select
-            className="w-full p-2 border rounded"
+            className="w-full p-2 border rounded text-white"
             value={fields[field]}
             onChange={(e) => handleChange(activeTab.key, field, e.target.value)}
           >
-            <option value="هەیە">هەیە</option>
-            <option value="نیە">نیە</option>
+            <option className="text-black" value="هەیە">
+              هەیە
+            </option>
+            <option className="text-black" value="نیە">
+              نیە
+            </option>
           </select>
         </div>
       );
@@ -283,8 +292,8 @@ const SimpleTabs = () => {
 
     if (field === "file_path") {
       return (
-        <div key={field} className="space-y-1">
-          <label className="text-sm font-medium">{labelsKU[field]}</label>
+        <div key={field} className="space-y-1 ">
+          <label className="text-sm font-medium text-white ">{labelsKU[field]}</label>
           <input
             type="file"
             multiple
@@ -297,51 +306,35 @@ const SimpleTabs = () => {
       );
     }
 
-    if (["sal_kat", "zmara", "nrx", "zmara_para", "sal"].includes(field)) {
-      return (
-        <div key={field} className="space-y-1">
-          <label className="text-sm font-medium">{labelsKU[field]}</label>
-          <input
-            type="text"
-            inputMode="numeric"
-            className="w-full p-2 border rounded"
-            value={toKurdishNumber(fields[field])}
-            onChange={(e) =>
-              handleChange(
-                activeTab.key,
-                field,
-                toEnglishNumber(e.target.value).replace(/\D/g, ""),
-              )
-            }
-          />
-        </div>
-      );
-    }
 
+    // ================== DEFAULT TEXT FIELD ==================
     return (
       <div key={field} className="space-y-1">
-        <label className="text-sm font-medium">{labelsKU[field]}</label>
+        <label className="text-sm font-medium text-white">
+          {labelsKU[field]}
+        </label>
         <input
           type="text"
-          className="w-full p-2 border rounded"
+          className="w-full p-2 border rounded text-white"
           value={fields[field]}
           onChange={(e) => handleChange(activeTab.key, field, e.target.value)}
         />
       </div>
     );
   };
+const BASE_URL = import.meta.env.VITE_API_URL;
 
   return (
     <div className="max-w-3xl mx-auto mt-10" dir="rtl">
-      <div className="flex border-b">
+      <div className="flex border-b text-white">
         {tabsData.map((tab, i) => (
           <button
             key={tab.key}
             onClick={() => setActiveTabIndex(i)}
             className={`px-4 py-2 ${
               i === activeTabIndex
-                ? "border-b-2 border-indigo-600 text-indigo-600"
-                : "text-gray-600"
+                ? "border-b-2 border-white text-white"
+                : "text-white"
             }`}
           >
             {tab.label}
@@ -354,14 +347,14 @@ const SimpleTabs = () => {
           e.preventDefault();
           handleSubmit(activeTab);
         }}
-        className="p-4 border rounded-b mt-2 space-y-3"
+        className="p-4 border rounded-b mt-2 space-y-3 text-white bg-gray-700"
       >
         {formData[activeTab.key].zhmaray_tomar && (
           <div className="space-y-1">
             <label className="text-sm font-medium">ژمارەی تۆمار</label>
             <input
               disabled
-              className="w-full p-2 border rounded bg-gray-100"
+              className="w-full p-2 border rounded text-white"
               value={toKurdishNumber(formData[activeTab.key].zhmaray_tomar)}
             />
           </div>
@@ -380,16 +373,4 @@ const SimpleTabs = () => {
 };
 
 export default SimpleTabs;
-
-
-
-
-
-
-
-
-
-
-
-
 

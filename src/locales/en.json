@@ -11,7 +11,16 @@
   "welcome": "Welcome to our website",
   "footer_text": "All rights reserved",
 
-  "photo": "Photo",
+  "loading": "Loading...",
+  "noData": "No data found",
+  "back": "Back",
+  "goBack": "Go back",
+  "searchResultsFor": "Search results for",
+  "from": "From",
+  "to": "To",
+
+
+  "photos": "Photos",
   "manuscript": "Manuscript",
   "journal": "Journal",
   "file": "File",
@@ -32,5 +41,88 @@
   "professional": "Professional",
   "education": "Education",
   "EDIT": "EDIT",
-  "newspaper": "newspaper"
+  "handwritten": "handwritten",
+  "newspaper": "newspaper",
+
+  "common": {
+    "loading": "Loading...",
+    "noData": "No data found!",
+    "goBack": "Go Back"
+  },
+  "details": {
+    "info": "Details"
+  },
+  "fields": {
+    "naw": "Name",
+    "sal": "Year",
+    "jori_balga": "Document Type",
+    "sarnuser": "Editor",
+    "xawen_imtiyaz": "Copyright Owner",
+    "zmara": "Number",
+    "nrx": "Price",
+    "nawnishani_dwom": "Second Address",
+    "zmara_para": "Page Number",
+    "çapxana": "Printing House",
+    "ziman": "Language",
+    "bash": "Section",
+    "taybatmendi": "Specialty",
+    "nuseran": "Authors",
+    "dokhi_amanet": "Loan Status",
+    "zhmaray_tomar": "Record Number",
+    "tagekan": "Tags",
+    "name": "Name",
+    "photo_type": "Photo Type",
+    "photographer": "Photographer",
+    "capture_location": "Capture Location",
+    "back_note": "Back Note",
+    "photo_place": "Photo Size",
+    "description": "Description",
+    "owner": "Owner",
+    "tags": "Tags",
+    "extra_info": "Extra Info",
+    "archive_path": "Archive Path",
+    "jori_nerdar": "Sender Type",
+    "nusari_nama": "Letter Author",
+    "bo_kenardrawa": "Sent To",
+    "qabare_nama": "Letter Size",
+    "tebini": "Notes",
+    "shweni_nardni_nama": "Sending Place",
+    "jori_nama": "Letter Type",
+    "nawarok": "Content",
+    "bashi_nama": "Letter Section"
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

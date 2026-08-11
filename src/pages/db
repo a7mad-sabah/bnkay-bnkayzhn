@@ -57,7 +57,7 @@ CREATE TABLE photos (
   id INT AUTO_INCREMENT PRIMARY KEY,
   photo_type VARCHAR(255),
   name VARCHAR(255),
-  sal YEAR,
+  sal VARCHAR(255),
   photographer VARCHAR(255),
   capture_location VARCHAR(255),
   back_note TEXT,
@@ -71,13 +71,14 @@ CREATE TABLE photos (
   zhmaray_tomar INT UNIQUE,
   dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە'
 );
+
   CREATE TABLE nama (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  jori_nerdar VARCHAR(255),
+  -- jori_nerdar VARCHAR(255),
   nusari_nama VARCHAR(255),
   bo_kenardrawa VARCHAR(255),
-  sal YEAR,
-  qabare_nama INT,
+  sal VARCHAR(255),
+  qabare_nama VARCHAR(255),
   tebini TEXT,
   shweni_nardni_nama VARCHAR(150),
   jori_nama VARCHAR(100),
@@ -88,4 +89,73 @@ CREATE TABLE photos (
   ziman VARCHAR(50),
   zhmaray_tomar INT UNIQUE,
   dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە'
+);
+
+
+
+CREATE TABLE IF NOT EXISTS deng (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jori_balga VARCHAR(255),
+    sarnuser VARCHAR(255),
+    polenkrdnekongress VARCHAR(255),
+    naw VARCHAR(255),
+    dwpatkrdnaweynaw VARCHAR(255),
+    çapxana VARCHAR(255),
+    sal YEAR,
+    zmara_para VARCHAR(255),
+    taybatmendi VARCHAR(255),
+    tagekan VARCHAR(255),
+    yadasht VARCHAR(255),
+    puxta VARCHAR(255),
+    ziman VARCHAR(255),
+    dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە',
+    zhmaray_tomar INT UNIQUE,
+    files LONGTEXT,
+    bash VARCHAR(255)
+);
+
+
+CREATE TABLE IF NOT EXISTS keteb (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jori_balga VARCHAR(255),
+    sarnuser VARCHAR(255),
+    polenkrdnekongress VARCHAR(255),
+    naw VARCHAR(255),
+    nawihawtareb VARCHAR(255),
+    çapxana VARCHAR(255),
+    sal YEAR,
+    zmara_para VARCHAR(255),
+    taybatmendi VARCHAR(255),
+    qabara VARCHAR(255),
+    yadasht VARCHAR(255),
+    nasaraweyzyatr VARCHAR(255),
+    tagekan VARCHAR(255),
+    ziman VARCHAR(255),
+    dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە',
+    zhmaray_tomar INT UNIQUE,
+    files LONGTEXT,
+    bash VARCHAR(255)
+);
+
+
+
+
+
+
+CREATE TABLE IF NOT EXISTS 	dastnows (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jori_balga VARCHAR(255),
+    sarnuser VARCHAR(255),
+    naw VARCHAR(255),
+    nawihawtareb VARCHAR(255),
+    sal YEAR,
+    zmara_para VARCHAR(255),
+    qabara VARCHAR(255),
+    yadasht VARCHAR(255),
+    tagekan VARCHAR(255),
+    ziman VARCHAR(255),
+    dokhi_amanet ENUM('نیە','هەیە') DEFAULT 'نیە',
+    zhmaray_tomar INT UNIQUE,
+    files LONGTEXT,
+    bash VARCHAR(255)
 );

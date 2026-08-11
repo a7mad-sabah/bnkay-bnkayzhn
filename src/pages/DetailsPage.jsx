@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Bookk from "./Bookk";
+import { BASE_URL } from "../config/api";
 
 /* 🔹 کوردی کردنی کلیلەکان */
 const KURDISH_KEYS = {
@@ -24,7 +25,7 @@ const KURDISH_KEYS = {
   tagekan: "تاگەکان",
 };
 
-const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+// const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
 
 const DetailsPage = () => {
   const { state } = useLocation();
@@ -35,7 +36,7 @@ const DetailsPage = () => {
   if (!state) {
     return (
       <div className="text-center mt-20">
-        <p className="text-red-500 font-bold">
+        <p className="text-white font-bold">
           داتاکان بەردەست نین، تکایە بگەڕێوە
         </p>
         <button
@@ -71,7 +72,6 @@ const DetailsPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto p-6">
-      {/* 🔙 گەڕانەوە */}
       <button
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-semibold mb-6 transition-colors"

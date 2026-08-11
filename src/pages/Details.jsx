@@ -2,51 +2,54 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Bookk from "./Bookk";
+import { BASE_URL } from "../config/api";
+import { useTranslation } from "react-i18next";
 
 /* 🔹 کوردی کردنی کلیلەکان */
-const KURDISH_KEYS = {
-  naw: "ناو",
-  sal: "ساڵ",
-  jori_balga: "جۆری بەڵگە",
-  sarnuser: "سەرنوسەر",
-  xawen_imtiyaz: "خاوەن ئیمتیاز",
-  zmara: "ژمارە",
-  nrx: "نرخ",
-  nawnishani_dwom: "ناونیشانی دووەم",
-  zmara_para: "ژمارەی پەڕە",
-  çapxana: "چاپخانە",
-  ziman: "زمان",
-  bash: "بەش",
-  taybatmendi: "تایبەتمەندی",
-  nuseran: "نووسەران",
-  dokhi_amanet: "دۆخی ئامانەت",
-  zhmaray_tomar: "ژمارەی تۆمار",
-  tagekan: "تاگەکان",
-  name: "ناو",
-  photo_type: "جۆری وێنە",
-  photographer: "وێنەگر",
-  capture_location: "لەبەرگرتنەوەی وێنە",
-  back_note: "تێبینی پشت وێنە",
-  photo_place: "قەبارەی وێنە",
-  description: "ناوەڕۆکی وێنە",
-  owner: "خاوەنی وێنە",
-  tags: "تاگەکان",
-  extra_info: "زانیاری زیاتر",
-  archive_path: "ئەرشیفی وێنە",
-  jori_nerdar: "جۆری نێردەر",
-  nusari_nama: "نووسەری نامە",
-  bo_kenardrawa: "بۆ کێ نێردراوە",
-  qabare_nama: "قەبارەی نامە",
-  tebini: "تێبینی",
-  shweni_nardni_nama: "شوێنی ناردنی نامە",
-  jori_nama: "جۆری نامە ",
-  nawarok: "ناوەڕۆک",
-  bashi_nama: "بەشی نامە",
-};
+const FIELD_KEYS = [
+  "naw",
+  "sal",
+  "jori_balga",
+  "sarnuser",
+  "xawen_imtiyaz",
+  "zmara",
+  "nrx",
+  "nawnishani_dwom",
+  "zmara_para",
+  "çapxana",
+  "ziman",
+  "bash",
+  "taybatmendi",
+  "nuseran",
+  "dokhi_amanet",
+  "zhmaray_tomar",
+  "tagekan",
+  "name",
+  "photo_type",
+  "photographer",
+  "capture_location",
+  "back_note",
+  "photo_place",
+  "description",
+  "owner",
+  "tags",
+  "extra_info",
+  "archive_path",
+  "jori_nerdar",
+  "nusari_nama",
+  "bo_kenardrawa",
+  "qabare_nama",
+  "tebini",
+  "shweni_nardni_nama",
+  "jori_nama",
+  "nawarok",
+  "bashi_nama",
+];
 
-const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+// const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
 
 const Details = () => {
+const { t, i18n } = useTranslation();
   const { type, id } = useParams();
   const navigate = useNavigate();
 
@@ -59,7 +62,7 @@ const Details = () => {
       try {
         setLoading(true);
         const res = await fetch(
-          `${BASE_URL}api/getDetails.php?type=${type}&id=${id}`,
+          `${BASE_URL}getDetails.php?type=${type}&id=${id}`,
         );
         const json = await res.json();
 
@@ -105,7 +108,9 @@ const Details = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-[60vh]">
-        <p className="animate-pulse text-gray-500 font-bold">چاوەڕوان بە...</p>
+        <p className="animate-pulse text-gray-500 font-bold">
+          {t("common.loading")}
+        </p>
       </div>
     );
   }
@@ -113,7 +118,9 @@ const Details = () => {
   if (!data) {
     return (
       <div className="text-center mt-20">
-        <p className="text-red-500 font-bold">داتایەک نەدۆزرایەوە!</p>
+        <p className="text-red-500 font-bold">
+          {t("common.noData")}
+        </p>
         <button
           onClick={() => navigate(-1)}
           className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-lg shadow"
@@ -129,85 +136,108 @@ const Details = () => {
       {/* دوگمەی گەڕانەوە */}
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-semibold mb-6 transition-colors"
+        className="flex items-center gap-2 text-white hover:text-indigo-800 font-semibold mb-6 transition-colors"
       >
-        <ArrowRight size={20} className="rotate-180" /> گەڕانەوە بۆ دواوە
+        <ArrowRight size={20} className="rotate-180" />
+        {t("common.goBack")}
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* 🔹 لای ڕاست: زانیارییەکان */}
-        {/* 🔹 لای ڕاست: زانیارییەکان (Modern Classic Design) */}
         <div className="space-y-6" dir="rtl">
-          <h2 className="text-xl font-extrabold text-gray-800 flex items-center gap-2">
-            <span className="w-2 h-2 bg-indigo-600 rounded-full"></span>
-            زانیارییەکان
+          <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
+            <span className="w-2 h-2 bg-white rounded-full "></span>
+            {t("details.info")}
           </h2>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {Object.entries(data).map(([key, value]) => {
               if (["id", "type", "files", "zhmaray_tomar"].includes(key))
                 return null;
               if (!value || value === "null") return null;
 
               const isLinkable = ![
-                "tagekan",
                 "dokhi_amanet",
-                "taybatmendi",
                 "zmara_para",
                 "nrx",
                 "zmara",
                 "xawen_imtiyaz",
                 "nawnishani_dwom",
+                "description",
                 "zhmaray_tomar",
                 "nawarok",
+                "photo_place",
                 "qabare_nama",
                 "tebini",
                 "back_note",
                 "archive_path",
                 "extra_info",
                 "owner",
-                "tags",
               ].includes(key);
 
               return (
-                <div
-                  key={key}
-                  className="bg-white border border-gray-200 rounded-xl p-4
-                     shadow-sm hover:shadow-md transition"
-                >
+                <div key={key} className="border-b border-gray-200 py-2">
                   {/* Label */}
-                  <div className="text-xs font-bold text-gray-500 mb-1">
-                    {KURDISH_KEYS[key] || key}
+                  <div className="text-[11px] uppercase tracking-wide text-white mb-0.5">
+                    {t(`fields.${key}`, key)}
                   </div>
 
                   {/* Value */}
-                  <div
-                    className={`text-gray-900 text-sm leading-relaxed
-                        break-words whitespace-pre-wrap
-                        ${
+                  <div className="text-white text-sm leading-relaxed break-words whitespace-normal">
+                    {[
+                      "nuseran",
+                      "bash",
+                      "tagekan",
+                      "ziman",
+                      "tags",
+                      "taybatmendi",
+                    ].includes(key) ? (
+                      String(value)
+                        .split(/[،#]/) // 🔹 ئەمە هەردو کاما و "،" جیا دەکات
+                        .map((item, index, arr) => {
+                          const trimmed = item.trim();
+                          return (
+                            <span key={index}>
+                              <span
+                                onClick={() =>
+                                  navigate(`/field/${key}/${trimmed}`)
+                                }
+                                className="cursor-pointer hover:underline hover:text-indigo-600 transition-colors"
+                              >
+                                {trimmed}
+                              </span>
+                              {index !== arr.length - 1 && " ، "}
+                            </span>
+                          );
+                        })
+                    ) : (
+                      <span
+                        className={
                           isLinkable
-                            ? "cursor-pointer text-indigo-700 hover:underline"
+                            ? "cursor-pointer hover:underline hover:text-indigo-600 transition-colors"
                             : ""
-                        }`}
-                    onClick={() => {
-                      if (isLinkable) {
-                        navigate(`/field/${key}/${value}`);
-                      }
-                    }}
-                  >
-                    {String(value)}
+                        }
+                        onClick={() => {
+                          if (isLinkable) {
+                            navigate(`/field/${key}/${value}`);
+                          }
+                        }}
+                      >
+                        {String(value)}
+                      </span>
+                    )}
                   </div>
                 </div>
               );
             })}
 
-            {/* 🔹 ژمارەی تۆمار (Elegant Highlight) */}
+            {/* ژمارەی تۆمار */}
             {data.zhmaray_tomar && (
-              <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-                <p className="text-xs font-bold text-indigo-600 mb-1">
-                  {KURDISH_KEYS["zhmaray_tomar"]}
+              <div className="pt-3  border-gray-300">
+                <p className="text-xs text-white">
+                  {t("fields.zhmaray_tomar")}{" "}
                 </p>
-                <p className="text-xl font-extrabold text-indigo-800">
+                <p className="text-base font-semibold text-white">
                   {data.zhmaray_tomar}
                 </p>
               </div>
@@ -227,3 +257,5 @@ const Details = () => {
 };
 
 export default Details;
+
+

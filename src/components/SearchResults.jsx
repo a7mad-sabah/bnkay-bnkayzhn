@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../config/api";
 
 const SearchResults = ({ query, type }) => {
   const [results, setResults] = useState([]);
@@ -16,10 +17,16 @@ const SearchResults = ({ query, type }) => {
 
     const fetchData = async () => {
       try {
+        // const res = await fetch(
+        //   `http://localhost/BINKAI-ZHIN/my-project/backend/api/search.php?q=${encodeURIComponent(
+        //     query,
+        //   )}${type ? `&type=${type}` : ""}`,
+
+
         const res = await fetch(
-          `http://localhost/BINKAI-ZHIN/my-project/backend/api/search.php?q=${encodeURIComponent(
-            query,
-          )}${type ? `&type=${type}` : ""}`,
+          `${BASE_URL}search.php?q=${encodeURIComponent(query)}${
+            type ? `&type=${type}` : ""
+          }`,
         );
 
         const data = await res.json();
@@ -34,7 +41,7 @@ const SearchResults = ({ query, type }) => {
   }, [query, type]);
 
   return (
-    <div className="mt-6 flex flex-col items-center gap-3">
+    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
       {results.map((item) => (
         <div
           key={`${item.type}-${item.id}`}
@@ -53,10 +60,10 @@ const SearchResults = ({ query, type }) => {
             <div>
               {item.type === "nama" ? (
                 <>
-                  <h3 className="font-semibold">{item.nusari_nama}</h3>
-                  <p className="text-sm text-gray-500">
-                    {item.sal} | {item.ziman}
-                  </p>
+                  <h3 className="font-semibold">
+                    لە {item.nusari_nama} | بۆ {item.bo_kenardrawa}{" "}
+                  </h3>
+                  {/* <p className="text-sm text-gray-500">{item.bo_kenardrawa}</p> */}
                 </>
               ) : item.type === "photos" ? (
                 <>
@@ -65,8 +72,9 @@ const SearchResults = ({ query, type }) => {
                 </>
               ) : (
                 <>
-                  <h3 className="font-semibold">{item.naw}</h3>
-                  <p className="text-sm text-gray-500">{item.sarnuser}</p>
+                  <h3 className="font-semibold">
+                    {item.naw} | {item.zmara}{" "}
+                  </h3>
                 </>
               )}
             </div>

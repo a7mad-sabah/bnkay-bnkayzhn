@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from "react-router-dom";
+import { BASE_URL } from "../config/api";
 
 const P404 = () => {
   return (
