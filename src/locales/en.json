@@ -5,22 +5,14 @@
   "library": "Library",
   "activity": "Activity",
   "stats": "Statistics",
-  "published": "Published",
+  "published": "Center Publications",
+  "ADD": "Add",
+  "EDIT": "Edit",
   "search": "Search",
   "language": "Language",
   "welcome": "Welcome to our website",
   "footer_text": "All rights reserved",
-
-  "loading": "Loading...",
-  "noData": "No data found",
-  "back": "Back",
-  "goBack": "Go back",
-  "searchResultsFor": "Search results for",
-  "from": "From",
-  "to": "To",
-
-
-  "photos": "Photos",
+  "photos": "Photo",
   "manuscript": "Manuscript",
   "journal": "Journal",
   "file": "File",
@@ -28,10 +20,9 @@
   "letter": "Letter",
   "magazine": "Magazine",
   "book": "Book",
-
-  "audio": "audio",
-  "video": "video",
-
+  "handwritten": "Handwritten",
+  "audio": "Audio",
+  "video": "Video",
   "sociology": "Sociology",
   "science": "Science",
   "culture": "Culture",
@@ -40,34 +31,62 @@
   "business": "Business",
   "professional": "Professional",
   "education": "Education",
-  "EDIT": "EDIT",
-  "handwritten": "handwritten",
-  "newspaper": "newspaper",
-
+  "newspaper": "Newspaper",
+  "loading": "Loading...",
+  "noData": "No data found",
+  "back": "Back",
+  "goBack": "Go Back",
+  "searchResultsFor": "Search results for",
+  "from": "From",
+  "to": "To",
+  "title": "Database Management",
+  "subtitle": "Direct data fetching from MySQL and downloading in multiple formats",
+  "refresh": "Refresh",
+  "pdf": "Download PDF",
+  "sql": "Download SQL",
+  "json": "Download JSON",
+  "searchPlaceholder": "Search by record number (zhmaray_tomar)...",
+  "searchBtn": "Search",
+  "page": "Page",
+  "of": "of",
+  "prev": "Previous",
+  "next": "Next",
+  "toastSuccess": "✨ Data successfully fetched from database!",
+  "toastError": "⚠ Error fetching data from database!",
+  "toastServerErr": "❌ Server connection error!",
+  "toastJSON": "✅ Data successfully downloaded as JSON!",
+  "toastSQL": "✅ Data successfully downloaded as SQL!",
+  "toastPDF": "🖨 Print page for PDF opened!",
+  "tables": {
+    "govar": "Magazines",
+    "rojname": "Newspapers",
+    "photos": "Photos",
+    "nama": "Letters"
+  },
   "common": {
     "loading": "Loading...",
-    "noData": "No data found!",
-    "goBack": "Go Back"
+    "noData": "No data available!",
+    "goBack": "Back"
   },
   "details": {
-    "info": "Details"
+    "info": "Information"
   },
   "fields": {
     "naw": "Name",
     "sal": "Year",
     "jori_balga": "Document Type",
     "sarnuser": "Editor",
-    "xawen_imtiyaz": "Copyright Owner",
-    "zmara": "Number",
+    "xawen_imtiyaz": "Concessionaire",
+    "zmara": "Issue",
     "nrx": "Price",
     "nawnishani_dwom": "Second Address",
     "zmara_para": "Page Number",
-    "çapxana": "Printing House",
+    "çapxana": "Press",
     "ziman": "Language",
-    "bash": "Section",
-    "taybatmendi": "Specialty",
+    "bash": "Department",
+    "taybatmendi": "Property",
     "nuseran": "Authors",
-    "dokhi_amanet": "Loan Status",
+    "dokhi_amanet": "Deposit Status",
     "zhmaray_tomar": "Record Number",
     "tagekan": "Tags",
     "name": "Name",
@@ -76,53 +95,19 @@
     "capture_location": "Capture Location",
     "back_note": "Back Note",
     "photo_place": "Photo Size",
-    "description": "Description",
-    "owner": "Owner",
+    "owner": "Photo Owner",
     "tags": "Tags",
     "extra_info": "Extra Info",
     "archive_path": "Archive Path",
     "jori_nerdar": "Sender Type",
     "nusari_nama": "Letter Author",
-    "bo_kenardrawa": "Sent To",
+    "bo_kenardrawa": "Addressed To",
+    "description": "Description",
     "qabare_nama": "Letter Size",
-    "tebini": "Notes",
-    "shweni_nardni_nama": "Sending Place",
+    "tebini": "Note",
+    "shweni_nardni_nama": "Sending Location",
     "jori_nama": "Letter Type",
     "nawarok": "Content",
     "bashi_nama": "Letter Section"
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

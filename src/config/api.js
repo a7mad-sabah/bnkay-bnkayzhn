@@ -1,1 +1,1 @@
-export const BASE_URL = "https://lightgrey-fish-236907.hostingersite.com/api/";
+export const BASE_URL = "http://localhost/binkai-zhin/my-project/backend/api/";

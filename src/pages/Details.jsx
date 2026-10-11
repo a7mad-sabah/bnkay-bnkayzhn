@@ -1,3 +1,5 @@
+
+
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -46,16 +48,17 @@ const FIELD_KEYS = [
   "bashi_nama",
 ];
 
-// const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
-
 const Details = () => {
-const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { type, id } = useParams();
   const navigate = useNavigate();
 
   const [data, setData] = useState(null);
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // پشکنینی ئەوەی ئایا زمانەکە RTL هەیە یان نەخێر (کوردی، عەرەبی، فارسی)
+  const isRtl = ["ku", "ar", "fa"].includes(i18n.language);
 
   useEffect(() => {
     const fetchDetails = async () => {
@@ -72,10 +75,8 @@ const { t, i18n } = useTranslation();
         } else {
           setData(json);
 
-          // 🔹 چاککردنی لۆژیکی وێنەکان
           if (json?.files) {
             try {
-              // ئەگەر ئەی پی ئایەکە پێشتر فایلی کردبێت بە Array، پێویست بە پارس ناکات
               const parsed =
                 typeof json.files === "string"
                   ? JSON.parse(json.files)
@@ -83,7 +84,7 @@ const { t, i18n } = useTranslation();
 
               if (Array.isArray(parsed)) {
                 const fixedImages = parsed.map((imgUrl) => ({
-                  url: imgUrl, // ئێستا لینکەکە بە کاملی لە PHP-وە دێت
+                  url: imgUrl,
                   name: imgUrl.split("/").pop(),
                 }));
                 setImages(fixedImages);
@@ -118,9 +119,7 @@ const { t, i18n } = useTranslation();
   if (!data) {
     return (
       <div className="text-center mt-20">
-        <p className="text-red-500 font-bold">
-          {t("common.noData")}
-        </p>
+        <p className="text-red-500 font-bold">{t("common.noData")}</p>
         <button
           onClick={() => navigate(-1)}
           className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-lg shadow"
@@ -133,20 +132,27 @@ const { t, i18n } = useTranslation();
 
   return (
     <div className="max-w-7xl mx-auto p-6">
-      {/* دوگمەی گەڕانەوە */}
+      {/* دوگمەی گەڕانەوەی مۆدێرن و نەرم (بە پێی زمانەکە ئاڕاستەکەی دەگۆڕێت) */}
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-white hover:text-indigo-800 font-semibold mb-6 transition-colors"
+        className="group flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-indigo-600 text-white text-sm font-medium shadow-lg hover:shadow-indigo-500/25 border border-slate-700 hover:border-indigo-500 transition-all duration-300 mb-6"
       >
-        <ArrowRight size={20} className="rotate-180" />
-        {t("common.goBack")}
+        <ArrowRight
+          size={18}
+          className={`transition-transform duration-300 ${
+            isRtl
+              ? "rotate-0 group-hover:translate-x-1"
+              : "rotate-180 group-hover:-translate-x-1"
+          }`}
+        />
+        <span>{t("common.goBack")}</span>
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* 🔹 لای ڕاست: زانیارییەکان */}
         <div className="space-y-6" dir="rtl">
           <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
-            <span className="w-2 h-2 bg-white rounded-full "></span>
+            <span className="w-2 h-2 bg-white rounded-full"></span>
             {t("details.info")}
           </h2>
 
@@ -193,7 +199,7 @@ const { t, i18n } = useTranslation();
                       "taybatmendi",
                     ].includes(key) ? (
                       String(value)
-                        .split(/[،#]/) // 🔹 ئەمە هەردو کاما و "،" جیا دەکات
+                        .split(/[،#]/)
                         .map((item, index, arr) => {
                           const trimmed = item.trim();
                           return (
@@ -233,7 +239,7 @@ const { t, i18n } = useTranslation();
 
             {/* ژمارەی تۆمار */}
             {data.zhmaray_tomar && (
-              <div className="pt-3  border-gray-300">
+              <div className="pt-3 border-gray-300">
                 <p className="text-xs text-white">
                   {t("fields.zhmaray_tomar")}{" "}
                 </p>
@@ -257,5 +263,3 @@ const { t, i18n } = useTranslation();
 };
 
 export default Details;
-
-

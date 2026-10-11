@@ -1,62 +1,82 @@
 {
-  "home": "خانه",
-  "about": "درباره",
-  "contact": "ارتباط",
+  "home": "صفحه اصلی",
+  "about": "درباره ما",
+  "contact": "تماس با ما",
   "library": "کتابخانه",
-  "activity": "فعالیت‌ها",
+  "activity": "فعالیت",
   "stats": "آمار",
-  "published": "انتشارات",
+  "published": "انتشارات مرکز",
+  "ADD": "افزودن",
+  "EDIT": "ویرایش",
   "search": "جستجو",
   "language": "زبان",
-  "welcome": "به وب‌سایت ما خوش آمدید",
-  "footer_text": "تمام حقوق محفوظ است",
-  "ADD": "اضافه کردن",
-  "handwritten": "دست‌نویس",
-  "photos": "عکس",
-  "manuscript": "دست‌نوشته",
+  "welcome": "به وبسایت ما خوش آمدید",
+  "footer_text": "تمامی حقوق محفوظ است",
+  "photos": "تصویر",
+  "manuscript": "دست‌نویس",
   "journal": "روزنامه",
   "file": "فایل",
   "paragraph": "پاراگراف",
   "letter": "نامه",
   "magazine": "مجله",
+  "data": "داده‌ها",
   "book": "کتاب",
-  "EDIT": "ویرایش",
+  "handwritten": "دست‌خط",
+  "audio": "صوت",
+  "video": "ویدیو",
   "sociology": "جامعه‌شناسی",
-  "science": "علم",
-  "culture": "فرهنگ",
+  "science": "علمی",
+  "culture": "فرهنگی",
   "technology": "فناوری",
   "health": "سلامت",
-  "business": "تجارت",
+  "business": "تجاری",
   "professional": "حرفه‌ای",
-  "education": "آموزش",
-  "audio": "صدا",
-  "video": "ویدیو",
+  "education": "علمی و آموزشی",
   "newspaper": "روزنامه",
-
-
-  "loading": "لطفاً صبر کنید...",
+  "loading": "در حال بارگذاری...",
   "noData": "هیچ داده‌ای یافت نشد",
   "back": "بازگشت",
   "goBack": "بازگشت به عقب",
   "searchResultsFor": "نتایج جستجو برای",
   "from": "از",
-  "to": "به",
-
-
-
+  "to": "تا",
+  "title": "مدیریت داده‌های پایگاه داده",
+  "subtitle": "دریافت مستقیم داده‌ها از MySQL و دانلود آن به روش‌های مختلف",
+  "refresh": "به‌روزرسانی",
+  "pdf": "دانلود PDF",
+  "sql": "دانلود SQL",
+  "json": "دانلود JSON",
+  "searchPlaceholder": "جستجو بر اساس شماره ثبت (zhmaray_tomar)...",
+  "searchBtn": "جستجو",
+  "page": "صفحه",
+  "of": "از",
+  "prev": "قبلی",
+  "next": "بعدی",
+  "toastSuccess": "✨ داده‌ها با موفقیت از پایگاه داده بارگذاری شدند!",
+  "toastError": "⚠ خطا در دریافت داده‌ها از پایگاه داده!",
+  "toastServerErr": "❌ مشکل در ارتباط با سرور وجود دارد!",
+  "toastJSON": "✅ داده‌ها با موفقیت به صورت JSON دانلود شدند!",
+  "toastSQL": "✅ داده‌ها با موفقیت به صورت SQL دانلود شدند!",
+  "toastPDF": "🖨 صفحه چاپ برای PDF باز شد!",
+  "tables": {
+    "govar": "مجله‌ها",
+    "rojname": "روزنامه‌ها",
+    "photos": "تصاویر",
+    "nama": "نامه‌ها"
+  },
   "common": {
     "loading": "در حال بارگذاری...",
-    "noData": "هیچ داده‌ای پیدا نشد!",
+    "noData": "داده‌ای یافت نشد!",
     "goBack": "بازگشت"
   },
   "details": {
-    "info": "جزئیات"
+    "info": "اطلاعات"
   },
   "fields": {
     "naw": "نام",
     "sal": "سال",
-    "jori_balga": "نوع سند",
-    "sarnuser": "سردبیر",
+    "jori_balga": "نوع مدرک",
+    "sarnuser": "سرتیتر / سردبیر",
     "xawen_imtiyaz": "صاحب امتیاز",
     "zmara": "شماره",
     "nrx": "قیمت",
@@ -65,7 +85,7 @@
     "çapxana": "چاپخانه",
     "ziman": "زبان",
     "bash": "بخش",
-    "taybatmendi": "تخصص",
+    "taybatmendi": "ویژگی",
     "nuseran": "نویسندگان",
     "dokhi_amanet": "وضعیت امانت",
     "zhmaray_tomar": "شماره ثبت",
@@ -73,17 +93,17 @@
     "name": "نام",
     "photo_type": "نوع عکس",
     "photographer": "عکاس",
-    "capture_location": "محل ثبت عکس",
+    "capture_location": "محل عکاسی",
     "back_note": "یادداشت پشت عکس",
     "photo_place": "اندازه عکس",
-    "description": "توضیحات",
-    "owner": "مالک",
+    "owner": "صاحب عکس",
     "tags": "برچسب‌ها",
     "extra_info": "اطلاعات بیشتر",
-    "archive_path": "مسیر آرشیو",
+    "archive_path": "آرشیو عکس",
     "jori_nerdar": "نوع فرستنده",
     "nusari_nama": "نویسنده نامه",
-    "bo_kenardrawa": "ارسال شده به",
+    "bo_kenardrawa": "فرستاده شده به",
+    "description": "محتوای عکس",
     "qabare_nama": "اندازه نامه",
     "tebini": "یادداشت",
     "shweni_nardni_nama": "محل ارسال نامه",
@@ -91,25 +111,4 @@
     "nawarok": "محتوا",
     "bashi_nama": "بخش نامه"
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

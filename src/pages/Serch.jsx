@@ -14,7 +14,8 @@ const Serch = () => {
   return (
     <div className="m-6 font-myFont" dir="rtl">
       <div className="text-center">
-        {/* <h1 className="text-4xl font-semibold text-white">بنکەی ژیــــن</h1> */}
+        <br/>
+        <h1 className="text-3x2 font-semibold text-white">لێرەدا ئەو بەشە هەڵبژێرە کە ئەتەوێت گەڕان بکەیت بۆی</h1>
       </div>
 
       <br />

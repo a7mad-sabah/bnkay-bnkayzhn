@@ -6,7 +6,6 @@ import { BASE_URL } from "../config/api";
 const Chalaki = () => {
   const navigate = useNavigate();
 
-  // ڕەسمی پێشوەختی
   const defaultImage =
     "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=60";
 
@@ -17,7 +16,7 @@ const Chalaki = () => {
       date: "27/10/2025",
       location: "هەولێر - زانکۆی سلێمانی",
       description:
-        "کۆرسێکی فری بۆ فێربوونی بنەمای تەکنەلۆژیا و پڕۆگرامکردن بۆ قوتابی و گەنجان.",
+        "کۆرسێکی فڕێ بۆ فێربوونی بنەمای تەکنەلۆژیا و پڕۆگرامکردن بۆ قوتابی و گەنجان.",
       image:
         "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=60",
     },
@@ -44,56 +43,62 @@ const Chalaki = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-700 py-14 px-6" dir="rtl">
+    <div className="mt-10 font-myFont text-gray-800" dir="rtl">
+      <style>{`
+        * {
+          font-family: 'myFont', sans-serif;
+        }
+      `}</style>
+
       {/* --- سەردێر --- */}
-      <div className="max-w-6xl mx-auto text-center mb-10">
+      <div className="text-center mb-10">
         <h1 className="text-4xl font-bold text-white mb-3">چالاکیەکان</h1>
-        <p className="text-white">
+        <p className="text-white max-w-2xl mx-auto mt-2">
           لێرە دەتوانیت زانیاری سەربە چالاکیە نوێکان و ڕووداوەکانی ئێمە وەربگری.
         </p>
       </div>
 
       {/* ---- لیستی چالاکیەکان ---- */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8" dir="rtl">
+      <div className="grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-8 max-w-6xl mx-auto px-4">
         {activities.map((item) => (
           <div
             key={item.id}
-            className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition duration-300"
+            className="rounded-2xl overflow-hidden shadow-lg bg-white hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
           >
-            {/* ڕەسمی چالاکی */}
             <img
               src={item.image || defaultImage}
               alt={item.title}
-              className="w-full h-52 object-cover hover:scale-105 transition-transform duration-300"
+              className="w-full h-48 object-cover"
             />
 
-            {/* زانیاری ناو کارت */}
-            <div className="p-5 text-right" dir="rtl">
-              <h2 className="text-xl font-semibold text-gray-800 mb-2">
-                {item.title}
-              </h2>
+            <div className="p-5 flex flex-col justify-between flex-grow">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-800 mb-2">
+                  {item.title}
+                </h2>
 
-              {/* ڕێکەوت */}
-              <div className="flex flex-row-reverse items-center justify-start gap-2 text-gray-500 text-sm mb-2">
-                <Calendar size={16} className="text-indigo-500" />
-                <span>{item.date}</span>
+                {/* ڕێکەوت */}
+                <div className="flex items-center gap-2 text-gray-500 text-sm mb-1.5">
+                  <Calendar size={16} className="text-indigo-600 shrink-0" />
+                  <span>{item.date}</span>
+                </div>
+
+                {/* شوێن */}
+                <div className="flex items-center gap-2 text-gray-500 text-sm mb-3">
+                  <MapPin size={16} className="text-indigo-600 shrink-0" />
+                  <span>{item.location}</span>
+                </div>
+
+                {/* وەسف */}
+                <p className="text-sm text-slate-600 mb-4 leading-relaxed">
+                  {item.description}
+                </p>
               </div>
-
-              {/* شوێن */}
-              <div className="flex flex-row-reverse items-center justify-start gap-2 text-gray-500 text-sm mb-4">
-                <MapPin size={16} className="text-indigo-500" />
-                <span>{item.location}</span>
-              </div>
-
-              {/* وەسف */}
-              <p className="text-gray-600 mb-4 leading-relaxed">
-                {item.description}
-              </p>
 
               {/* دوگمەی زانیاری زیاتر */}
               <button
                 onClick={() => navigate(`/chalaki/${item.id}`)}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg font-medium transition"
+                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl font-medium transition text-sm shadow-md hover:shadow-indigo-500/20"
               >
                 زانیاری زیاتر
               </button>
