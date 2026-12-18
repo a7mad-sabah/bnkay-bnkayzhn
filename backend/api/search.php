@@ -5,6 +5,7 @@ header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Content-Type: application/json; charset=UTF-8");
 
 include __DIR__ . "/db.php";
+$conn->set_charset("utf8mb4");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
   exit(0);
@@ -14,10 +15,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
    Inputs
 ========================= */
 $q = trim($_GET['q'] ?? '');
-$type = $_GET['type'] ?? null;
+$type = trim($_GET['type'] ?? '');
+$farmanga = trim($_GET['farmanga'] ?? '');
+$shwen = trim($_GET['shwen'] ?? '');
 
-if ($q === '') {
-  echo json_encode([]);
+$hasFileFilter = ($type === 'file' && ($farmanga !== '' || $shwen !== ''));
+
+if ($q === '' && !$hasFileFilter) {
+  echo json_encode([], JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -35,50 +40,86 @@ $allowedTables = [
   "deng"      => ["table" => "deng", "fields" => ["id","naw","sarnuser"]],
   "photos"    => ["table" => "photos", "fields" => ["id","name","sal"]], // وێنە
   "video"     => ["table" => "video", "fields" => ["id","naw","sarnuser"]],
-  "file"      => ["table" => "file", "fields" => ["id","naw","sarnuser"]],
+  "file"      => [
+    "table" => "file",
+    "fields" => [
+      "id",
+      "farmanga",
+      "zhmaray_farmanga",
+      "zhmaray_polenkrdn",
+      "shwen",
+      "klili_shwen",
+      "znciray_gshti",
+      "nawnishani_balganama",
+      "babatakan",
+      "puxta",
+      "rekxar"
+    ]
+  ],
   "paragraph" => ["table" => "paragraph", "fields" => ["id","naw","sarnuser"]],
   "nama"      => ["table" => "nama", "fields" => ["id","nusari_nama","bo_kenardrawa"]], // نامە
 ];
 
-
-
-
-
 /* =========================
    Base query builder
 ========================= */
-function searchTable($conn, $tableInfo, $typeName, $like, $q) {
+function searchTable($conn, $tableInfo, $typeName, $like, $q, $farmanga = '', $shwen = '') {
     $fields = $tableInfo['fields'];
-    $fieldsStr = implode(",", $fields);
-    
-    $sql = "SELECT $fieldsStr, ? AS type FROM {$tableInfo['table']} WHERE 1=0";
+    $fieldsStr = implode(", ", array_map(fn($f) => "`$f`", $fields));
 
-    // بۆ هەر فیلدی تێگەیشتن لە LIKE
-    foreach ($fields as $field) {
-        if ($field !== 'id' && $field !== 'type') {
-            $sql .= " OR $field LIKE ?";
+    $sql = "SELECT $fieldsStr, ? AS `type` FROM `{$tableInfo['table']}` WHERE 1=1";
+    $types = "s";
+    $params = [$typeName];
+
+    // فلتەرکردنی تایبەت بە تەیبڵی file (فەرمانگە و شار)
+    if ($typeName === 'file') {
+        if ($farmanga !== '') {
+            $sql .= " AND TRIM(`farmanga`) = ?";
+            $types .= "s";
+            $params[] = $farmanga;
+        }
+        if ($shwen !== '') {
+            $sql .= " AND TRIM(`shwen`) = ?";
+            $types .= "s";
+            $params[] = $shwen;
         }
     }
 
-    // بۆ tagekan ئەگەر هەیە
-    if (in_array('tagekan', $fields)) {
-        $sql .= " OR (tagekan IS NOT NULL AND FIND_IN_SET(?, tagekan))";
+    // گەڕان بەپێی وشەی سێرچ ($q) ئەگەر هەبێت
+    if ($q !== '') {
+        $likeParts = [];
+        foreach ($fields as $field) {
+            if ($field !== 'id' && $field !== 'type') {
+                $likeParts[] = "`$field` LIKE ?";
+                $types .= "s";
+                $params[] = $like;
+            }
+        }
+
+        if (in_array('tagekan', $fields)) {
+            $likeParts[] = "(`tagekan` IS NOT NULL AND FIND_IN_SET(?, `tagekan`))";
+            $types .= "s";
+            $params[] = $q;
+        }
+
+        if (in_array('babatakan', $fields)) {
+            $likeParts[] = "(`babatakan` IS NOT NULL AND FIND_IN_SET(?, `babatakan`))";
+            $types .= "s";
+            $params[] = $q;
+        }
+
+        if (!empty($likeParts)) {
+            $sql .= " AND (" . implode(" OR ", $likeParts) . ")";
+        }
+    }
+
+    if ($typeName === 'file') {
+        $sql .= " ORDER BY `id` DESC";
     }
 
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
         return ["error" => $conn->error];
-    }
-
-    // bind_param بۆ هەموو فیلدەکانی LIKE
-    $types = str_repeat("s", count($fields));
-    $params = array_fill(0, count($fields), $like);
-    
-    // دواتر برای type و tagekan
-    $params[0] = $typeName; // type
-    if (in_array('tagekan', $fields)) {
-        $params[] = $q;
-        $types .= "s";
     }
 
     $stmt->bind_param($types, ...$params);
@@ -90,16 +131,17 @@ function searchTable($conn, $tableInfo, $typeName, $like, $q) {
         $rows[] = $row;
     }
 
+    $stmt->close();
     return $rows;
 }
 
 /* =========================
    If type selected
 ========================= */
-if ($type && isset($allowedTables[$type])) {
-    $rows = searchTable($conn, $allowedTables[$type], $type, $like, $q);
+if ($type !== '' && isset($allowedTables[$type])) {
+    $rows = searchTable($conn, $allowedTables[$type], $type, $like, $q, $farmanga, $shwen);
     if (isset($rows["error"])) {
-        echo json_encode($rows);
+        echo json_encode($rows, JSON_UNESCAPED_UNICODE);
         exit;
     }
     $data = $rows;

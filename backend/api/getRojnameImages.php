@@ -3,7 +3,6 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: *");
 include "db.php";
 
-
 $conn = new mysqli($host, $user, $pass, $db);
 if ($conn->connect_error) {
     http_response_code(500);
@@ -11,7 +10,7 @@ if ($conn->connect_error) {
     exit;
 }
 
-$baseUrl = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+$uploadsBaseUrl = "http://localhost/uploads/rojname/";
 
 $sql = "SELECT id, naw, files FROM rojname";
 $result = $conn->query($sql);
@@ -20,17 +19,21 @@ $data = [];
 
 if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
-
-        // files → JSON array
         $files = json_decode($row['files'], true);
         if (!is_array($files)) {
             $files = [];
         }
 
-        // دروستکردنی URL تەواو
         $images = [];
         foreach ($files as $file) {
-            $images[] = $baseUrl . $file;
+            if (!empty($file)) {
+                $str = trim((string)$file);
+                if (preg_match('/^https?:\/\//i', $str)) {
+                    $images[] = $str;
+                } else {
+                    $images[] = $uploadsBaseUrl . basename($str);
+                }
+            }
         }
 
         $data[] = [
@@ -41,5 +44,5 @@ if ($result && $result->num_rows > 0) {
     }
 }
 
-echo json_encode($data);
+echo json_encode($data, JSON_UNESCAPED_UNICODE);
 $conn->close();

@@ -4,62 +4,65 @@ header("Content-Type: application/json; charset=UTF-8");
 include "db.php";
 
 $field = $_GET['field'] ?? '';
-$value = $_GET['value'] ?? '';
+$value = trim($_GET['value'] ?? '');
 
-// 🔐 فیلدە ڕێگەپێدراوەکان
-$allowedFields = [
-  'naw','jori_balga','sal','sarnuser','xawen_imtiyaz',
-  'ziman','bash','nuseran','tagekan',
-  'photo_type','photographer','capture_location',
-  'nusari_nama','jori_nama'
-];
-
-if (!in_array($field, $allowedFields)) {
-  echo json_encode([]);
+if ($field === '' || $value === '') {
+  echo json_encode([], JSON_UNESCAPED_UNICODE);
   exit;
 }
 
-// 📦 هەموو تەیبڵەکان
-$tables = ['govar','rojname','nama','photos'];
-
-$allowedTables = [
-  "govar"     => ["table" => "govar", "fields" => ["id","naw","zmara"]],
-  "rojname"   => ["table" => "rojname", "fields" => ["id","naw","sarnuser"]],
-  "keteb"     => ["table" => "keteb", "fields" => ["id","naw","sarnuser"]],
-  "dastnows"  => ["table" => "dastnows", "fields" => ["id","naw","sarnuser"]],
-  "deng"      => ["table" => "deng", "fields" => ["id","naw","sarnuser"]],
-  "photos"    => ["table" => "photos", "fields" => ["id","name","sal"]], // وێنە
-  "video"     => ["table" => "video", "fields" => ["id","naw","sarnuser"]],
-  "file"      => ["table" => "file", "fields" => ["id","naw","sarnuser"]],
-  "paragraph" => ["table" => "paragraph", "fields" => ["id","naw","sarnuser"]],
-  "nama"      => ["table" => "nama", "fields" => ["id","nusari_nama","bo_kenardrawa"]], // نامە
+// 🔐 فیلدە ڕێگەپێدراوەکان (بەڵگەنامە و بەشەکانی تر)
+$allowedFields = [
+  'naw', 'jori_balga', 'sal', 'sarnuser', 'xawen_imtiyaz',
+  'ziman', 'bash', 'nuseran', 'tagekan',
+  'photo_type', 'photographer', 'capture_location',
+  'nusari_nama', 'jori_nama',
+  'farmanga', 'zhmaray_farmanga', 'zhmaray_polenkrdn',
+  'shwen', 'klili_shwen', 'znciray_gshti',
+  'nawnishani_balganama', 'babatakan', 'rekxar'
 ];
 
+if (!in_array($field, $allowedFields, true)) {
+  echo json_encode([], JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// 📦 هەموو تەیبڵەکان (بە زیادکردنی file بۆ بەڵگەنامە)
+$tables = ['govar', 'rojname', 'nama', 'photos', 'file'];
+
+$likeFields = ['nuseran', 'tagekan', 'bash', 'babatakan'];
 $results = [];
 
 foreach ($tables as $table) {
-  // ⚠️ چێکردنی ئەوەی فیلدەکە لە table ـەکەدا هەبێت
-  $check = $conn->query("SHOW COLUMNS FROM `$table` LIKE '$field'");
-  if ($check->num_rows === 0) continue;
+  // ⚠️ دڵنیابوونەوە لەوەی فیلدەکە لە table ـەکەدا هەیە
+  $safeField = $conn->real_escape_string($field);
+  $check = $conn->query("SHOW COLUMNS FROM `$table` LIKE '$safeField'");
+  if (!$check || $check->num_rows === 0) {
+    continue;
+  }
 
-if (in_array($field, ['nuseran', 'tagekan', 'bash'])) {
-  $stmt = $conn->prepare(
-    "SELECT *, '$table' AS type FROM `$table` WHERE `$field` LIKE ?"
-  );
-  $search = '%' . $value . '%';
-  $stmt->bind_param("s", $search);
-} else {
-  $stmt = $conn->prepare(
-    "SELECT *, '$table' AS type FROM `$table` WHERE `$field` = ?"
-  );
-  $stmt->bind_param("s", $value);
-}
+  if (in_array($field, $likeFields, true)) {
+    $cleanSearchValue = ltrim($value, '#');
+    $stmt = $conn->prepare(
+      "SELECT *, '$table' AS type FROM `$table` WHERE `$field` LIKE ?"
+    );
+    $search = '%' . $cleanSearchValue . '%';
+    $stmt->bind_param("s", $search);
+  } else {
+    $stmt = $conn->prepare(
+      "SELECT *, '$table' AS type FROM `$table` WHERE `$field` = ?"
+    );
+    $stmt->bind_param("s", $value);
+  }
+
   $stmt->execute();
   $res = $stmt->get_result();
 
   while ($row = $res->fetch_assoc()) {
     $results[] = $row;
   }
+
+  $stmt->close();
 }
 
 echo json_encode($results, JSON_UNESCAPED_UNICODE);

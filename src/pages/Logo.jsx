@@ -16,7 +16,7 @@ const Logo = () => {
         <img
           src={logo}
           alt="Logo"
-          className="w-22 h-22 cursor-pointer hover:scale-105 transition-transform duration-300"
+          className="w-20 h-20 cursor-pointer hover:scale-105 transition-transform duration-300"
         />
       </button>
       {/* <p className="text-xs text-slate-500 font-medium tracking-wide">

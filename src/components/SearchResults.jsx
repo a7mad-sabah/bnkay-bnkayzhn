@@ -2,25 +2,35 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sparkles, ArrowUpLeft } from "lucide-react";
 import { BASE_URL } from "../config/api";
+import { useTranslation } from "react-i18next";
 
-const SearchResults = ({ query, type }) => {
+const SearchResults = ({ query, type, farmanga, shwen }) => {
+  const { t, i18n } = useTranslation();
   const [results, setResults] = useState([]);
   const navigate = useNavigate();
 
+  const isRtl = ["ku", "ar", "fa", "ckb"].some((lng) =>
+    (i18n.language || "").toLowerCase().startsWith(lng),
+  );
+
+  const hasQuery = Boolean(query && query.trim().length >= 2);
+  const hasFileFilter = Boolean(type === "file" && (farmanga || shwen));
+
   useEffect(() => {
-    if (!query || query.length < 2) {
+    if (!hasQuery && !hasFileFilter) {
       setResults([]);
       return;
     }
 
     const fetchData = async () => {
       try {
-        const res = await fetch(
-          `${BASE_URL}search.php?q=${encodeURIComponent(query)}${
-            type ? `&type=${type}` : ""
-          }`,
-        );
+        const params = new URLSearchParams();
+        if (hasQuery) params.append("q", query.trim());
+        if (type) params.append("type", type);
+        if (type === "file" && farmanga) params.append("farmanga", farmanga);
+        if (type === "file" && shwen) params.append("shwen", shwen);
 
+        const res = await fetch(`${BASE_URL}search.php?${params.toString()}`);
         const data = await res.json();
         setResults(Array.isArray(data) ? data : []);
       } catch (err) {
@@ -30,24 +40,27 @@ const SearchResults = ({ query, type }) => {
     };
 
     fetchData();
-  }, [query, type]);
+  }, [query, type, farmanga, shwen, hasQuery, hasFileFilter]);
 
-  if (!query || query.length < 2) return null;
+  if (!hasQuery && !hasFileFilter) return null;
 
   return (
-    <div className="mt-8 max-w-7xl mx-auto px-4" dir="rtl">
+    <div
+      className="mt-8 max-w-7xl mx-auto px-4 font-myFont"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
       {/* 🔹 ژمارەی ئەنجامەکان */}
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-sm font-semibold text-slate-300 flex items-center gap-2">
           <Sparkles size={16} className="text-indigo-400" />
-          <span>ئەنجامی گەڕان</span>
+          <span>{t("searchResultsTitle", "ئەنجامەکانی گەڕان")}</span>
         </h3>
         <span className="text-xs text-slate-300 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700/50">
-          {results.length} ئەنجام دۆزراوەتەوە
+          {results.length} {t("resultsFound", "ئەنجام دۆزرایەوە")}
         </span>
       </div>
 
-      {/* 📦 لیستی کارتەکان (پاشبنەما ڕەساسی و دەقەکان ڕەش) */}
+      {/* 📦 لیستی کارتەکان */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {results.map((item) => (
           <div
@@ -64,20 +77,51 @@ const SearchResults = ({ query, type }) => {
                   {item.type === "keteb" && "📘"}
                   {item.type === "photos" && "🖼️"}
                   {item.type === "nama" && "✉️"}
+                  {item.type === "file" && "📁"}
                 </span>
 
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-slate-300 text-slate-800 border border-slate-400/40">
-                  {item.type}
+                  {t(`types.${item.type}`, item.type)}
                 </span>
               </div>
 
-              {/* ناوەرۆکی سەرەکی کارت (دەقەکان ڕەش کراون) */}
+              {/* ناوەرۆکی سەرەکی کارت */}
               <div className="space-y-1 mb-4">
-                {item.type === "nama" ? (
+                {item.type === "file" ? (
+                  <>
+                    {(item.farmanga || item.shwen) && (
+                      <h3 className="font-bold text-gray-900 text-sm group-hover:text-indigo-900 transition-colors leading-relaxed">
+                        {item.farmanga && (
+                          <span>
+                            {t("fields.farmanga", "فەرمانگە")}: {item.farmanga}
+                          </span>
+                        )}
+                        {item.farmanga && item.shwen && (
+                          <span className="text-gray-600 font-normal mx-1.5">
+                            |
+                          </span>
+                        )}
+                        {item.shwen && (
+                          <span>
+                            {t("fields.shwen", "شوێن")}: {item.shwen}
+                          </span>
+                        )}
+                      </h3>
+                    )}
+                    {item.znciray_gshti && (
+                      <p
+                        className="text-xs text-indigo-900 font-semibold"
+                        dir="ltr"
+                      >
+                        {item.znciray_gshti}
+                      </p>
+                    )}
+                  </>
+                ) : item.type === "nama" ? (
                   <h3 className="font-bold text-gray-900 text-sm group-hover:text-indigo-900 transition-colors leading-relaxed">
-                    لە {item.nusari_nama}{" "}
-                    <span className="text-gray-600 font-normal">|</span> بۆ{" "}
-                    {item.bo_kenardrawa}
+                    {t("card.from", "لە")} {item.nusari_nama}{" "}
+                    <span className="text-gray-600 font-normal">|</span>{" "}
+                    {t("card.to", "بۆ")} {item.bo_kenardrawa}
                   </h3>
                 ) : item.type === "photos" ? (
                   <>
@@ -93,7 +137,7 @@ const SearchResults = ({ query, type }) => {
                     {item.naw}{" "}
                     {item.zmara && (
                       <span className="text-indigo-800 font-medium">
-                        | ژمارە: {item.zmara}
+                        | {t("fields.zmara", "ژمارە")}: {item.zmara}
                       </span>
                     )}
                   </h3>

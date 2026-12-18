@@ -1,0 +1,191 @@
+-- دروستکردنی داتابەیسە سەرەکییەکە
+CREATE DATABASE IF NOT EXISTS `library_db` 
+CHARACTER SET utf8mb4 
+COLLATE utf8mb4_general_ci;
+
+USE `library_db`;
+
+-- 1. خشتەی dastnows
+CREATE TABLE IF NOT EXISTS `dastnows` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `naw` VARCHAR(255) NULL,
+  `nusar` VARCHAR(255) NULL,
+  `sal` VARCHAR(50) NULL,
+  `jori_destnus` VARCHAR(255) NULL,
+  `tebini` TEXT NULL,
+  `tagekan` TEXT NULL,
+  `bashi_destnus` VARCHAR(255) NULL,
+  `ziman` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `file_path` VARCHAR(255) NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 2. خشتەی deng
+CREATE TABLE IF NOT EXISTS `deng` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `naw` VARCHAR(255) NULL,
+  `maway_deng` VARCHAR(100) NULL,
+  `sal` VARCHAR(50) NULL,
+  `shweni_tomar` VARCHAR(255) NULL,
+  `tebini` TEXT NULL,
+  `tagekan` TEXT NULL,
+  `bashi_deng` VARCHAR(255) NULL,
+  `ziman` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `file_path` VARCHAR(255) NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 3. خشتەی file
+CREATE TABLE IF NOT EXISTS `file` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `naw` VARCHAR(255) NULL,
+  `jori_fayl` VARCHAR(100) NULL,
+  `sal` VARCHAR(50) NULL,
+  `qabare` VARCHAR(50) NULL,
+  `tebini` TEXT NULL,
+  `tagekan` TEXT NULL,
+  `bashi_fayl` VARCHAR(255) NULL,
+  `ziman` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `file_path` VARCHAR(255) NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 4. خشتەی govar
+CREATE TABLE IF NOT EXISTS `govar` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `naw` VARCHAR(255) NULL,
+  `jori_balga` VARCHAR(255) NULL,
+  `sal` VARCHAR(50) NULL,
+  `sarnuser` VARCHAR(255) NULL,
+  `xawen_imtiyaz` VARCHAR(255) NULL,
+  `zmara` VARCHAR(50) NULL,
+  `nrx` VARCHAR(50) NULL,
+  `nawnishani_dwom` VARCHAR(255) NULL,
+  `zmara_para` VARCHAR(50) NULL,
+  `çapxana` VARCHAR(255) NULL,
+  `ziman` VARCHAR(100) NULL,
+  `bash` VARCHAR(255) NULL,
+  `taybatmendi` TEXT NULL,
+  `nuseran` TEXT NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL,
+  `files` TEXT NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `tagekan` TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 5. خشتەی keteb
+CREATE TABLE IF NOT EXISTS `keteb` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `jori_balga` VARCHAR(255) NULL,
+  `sarnuser` VARCHAR(255) NULL,
+  `polenkrdnekongress` VARCHAR(255) NULL,
+  `naw` VARCHAR(255) NULL,
+  `nawihawtareb` VARCHAR(255) NULL,
+  `çapxana` VARCHAR(255) NULL,
+  `sal` VARCHAR(50) NULL,
+  `zmara_para` VARCHAR(50) NULL,
+  `taybatmendi` TEXT NULL,
+  `qabara` VARCHAR(50) NULL,
+  `yadasht` TEXT NULL,
+  `nasaraweyzyatr` TEXT NULL,
+  `tagekan` TEXT NULL,
+  `ziman` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL,
+  `files` TEXT NULL,
+  `bash` VARCHAR(255) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 6. خشتەی nama
+CREATE TABLE IF NOT EXISTS `nama` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `jori_nerdar` VARCHAR(255) NULL,
+  `nusari_nama` VARCHAR(255) NULL,
+  `bo_kenardrawa` VARCHAR(255) NULL,
+  `sal` VARCHAR(50) NULL,
+  `qabare_nama` VARCHAR(100) NULL,
+  `tebini` TEXT NULL,
+  `shweni_nardni_nama` VARCHAR(255) NULL,
+  `jori_nama` VARCHAR(255) NULL,
+  `tagekan` TEXT NULL,
+  `nawarok` TEXT NULL,
+  `bashi_nama` VARCHAR(255) NULL,
+  `files` TEXT NULL,
+  `ziman` VARCHAR(100) NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 7. خشتەی paragraph
+CREATE TABLE IF NOT EXISTS `paragraph` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `content` TEXT NULL,
+  `source` VARCHAR(255) NULL,
+  `jory_belge` VARCHAR(255) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 8. خشتەی photos
+CREATE TABLE IF NOT EXISTS `photos` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `photo_type` VARCHAR(255) NULL,
+  `name` VARCHAR(255) NULL,
+  `sal` VARCHAR(50) NULL,
+  `photographer` VARCHAR(255) NULL,
+  `capture_location` VARCHAR(255) NULL,
+  `back_note` TEXT NULL,
+  `photo_place` VARCHAR(255) NULL,
+  `description` TEXT NULL,
+  `owner` VARCHAR(255) NULL,
+  `tagekan` TEXT NULL,
+  `extra_info` TEXT NULL,
+  `archive_path` VARCHAR(255) NULL,
+  `files` TEXT NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 9. خشتەی rojname
+CREATE TABLE IF NOT EXISTS `rojname` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `naw` VARCHAR(255) NULL,
+  `jori_balga` VARCHAR(255) NULL,
+  `sal` VARCHAR(50) NULL,
+  `sarnuser` VARCHAR(255) NULL,
+  `xawen_imtiyaz` VARCHAR(255) NULL,
+  `zmara` VARCHAR(50) NULL,
+  `nrx` VARCHAR(50) NULL,
+  `nawnishani_dwom` VARCHAR(255) NULL,
+  `zmara_para` VARCHAR(50) NULL,
+  `çapxana` VARCHAR(255) NULL,
+  `ziman` VARCHAR(100) NULL,
+  `bash` VARCHAR(255) NULL,
+  `taybatmendi` TEXT NULL,
+  `nuseran` TEXT NULL,
+  `files` TEXT NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `tagekan` TEXT NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 10. خشتەی video
+CREATE TABLE IF NOT EXISTS `video` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `naw` VARCHAR(255) NULL,
+  `maway_video` VARCHAR(100) NULL,
+  `sal` VARCHAR(50) NULL,
+  `shweni_tomar` VARCHAR(255) NULL,
+  `tebini` TEXT NULL,
+  `tagekan` TEXT NULL,
+  `bashi_video` VARCHAR(255) NULL,
+  `ziman` VARCHAR(100) NULL,
+  `dokhi_amanet` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `file_path` VARCHAR(255) NULL,
+  `zhmaray_tomar` VARCHAR(100) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

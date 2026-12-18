@@ -9,7 +9,7 @@ if ($conn->connect_error) {
     exit;
 }
 
-$baseUrl = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+$uploadsBaseUrl = "http://localhost/uploads/govar/";
 
 $sql = "SELECT id, naw, files FROM govar";
 $result = $conn->query($sql);
@@ -17,17 +17,18 @@ $result = $conn->query($sql);
 $data = [];
 
 while ($row = $result->fetch_assoc()) {
-
     $files = json_decode($row['files'], true);
     if (!is_array($files)) $files = [];
 
     $images = [];
     foreach ($files as $file) {
-        if (str_starts_with($file, "http")) {
-            $images[] = $file;
-        } else {
-            $file = ltrim($file, "/");
-            $images[] = $baseUrl . $file;
+        if (!empty($file)) {
+            $str = trim((string)$file);
+            if (preg_match('/^https?:\/\//i', $str)) {
+                $images[] = $str;
+            } else {
+                $images[] = $uploadsBaseUrl . basename($str);
+            }
         }
     }
 

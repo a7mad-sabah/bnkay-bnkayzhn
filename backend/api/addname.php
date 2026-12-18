@@ -6,16 +6,15 @@ header("Content-Type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit(0);
 
-/* ===== DB ===== */
 include "db.php";
+require_once "storage_config.php";
 $conn->set_charset("utf8mb4");
 if ($conn->connect_error) {
     echo json_encode(["status"=>"error","message"=>"DB error"]);
     exit;
 }
 
-/* ===== DATA ===== */
-// $jori_nerdar         = $_POST['jori_nerdar'] ?? '';
+$jory_nerdar         = $_POST['jory_nerdar'] ?? '';
 $nusari_nama         = $_POST['nusari_nama'] ?? '';
 $bo_kenardrawa       = $_POST['bo_kenardrawa'] ?? '';
 $sal                 = $_POST['sal'] ?? '';
@@ -31,8 +30,7 @@ $dokhi_amanet        = $_POST['dokhi_amanet'] ?? 'نیە';
 
 /* ===== FILE UPLOAD ===== */
 $files_arr = [];
-$dir = "../uploads/nama/";
-if (!is_dir($dir)) mkdir($dir, 0777, true);
+$dir = getArchiveUploadDir("nama");
 
 if (!empty($_FILES['file_path']['name'][0])) {
     foreach ($_FILES['file_path']['name'] as $i => $fileName) {
@@ -48,10 +46,8 @@ if (!empty($_FILES['file_path']['name'][0])) {
 
 $files_json = json_encode($files_arr, JSON_UNESCAPED_UNICODE);
 
-/* ===== AUTO ID ===== */
 $zhmaray_tomar = rand(1000, 9999);
 
-/* ===== INSERT ===== */
 $stmt = $conn->prepare("
 INSERT INTO nama
 (jori_nerdar, nusari_nama, bo_kenardrawa, sal, qabare_nama, tebini,
@@ -62,7 +58,7 @@ VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 
 $stmt->bind_param(
     "ssssssssssssssi",
-    $jori_nerdar, $nusari_nama, $bo_kenardrawa, $sal, $qabare_nama, $tebini,
+    $jory_nerdar, $nusari_nama, $bo_kenardrawa, $sal, $qabare_nama, $tebini,
     $shweni_nardni_nama, $jori_nama, $tagekan, $nawarok, $bashi_nama,
     $files_json, $ziman, $dokhi_amanet, $zhmaray_tomar
 );

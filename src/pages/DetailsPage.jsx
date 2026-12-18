@@ -25,7 +25,41 @@
 //   tagekan: "تاگەکان",
 // };
 
-// // const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+// const resolveFolderName = (type, hasBalganama) => {
+//   const cleanType = String(type || "")
+//     .trim()
+//     .toLowerCase();
+//   if (hasBalganama || cleanType === "file" || cleanType === "files") {
+//     return "balganama";
+//   }
+//   if (cleanType === "newspaper") return "rojname";
+//   if (cleanType === "book") return "keteb";
+//   if (cleanType === "handwritten") return "dastnows";
+//   if (cleanType === "audio") return "deng";
+//   if (cleanType === "video") return "videos";
+//   if (cleanType === "magazine") return "govar";
+//   if (cleanType === "letter") return "nama";
+//   if (cleanType === "paragraph" || cleanType === "paragraphs") {
+//     return "Paragraph";
+//   }
+//   return cleanType || "balganama";
+// };
+
+// const buildImageUrl = (rawPath, folder = "balganama") => {
+//   if (!rawPath || typeof rawPath !== "string") return "";
+//   const trimmed = rawPath.trim();
+//   if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+//   const cleanPath = trimmed.replace(/^(\.\.\/)+|^(api\/)?uploads\/|^\//i, "");
+//   if (!cleanPath) return "";
+
+//   const normalizedRel = cleanPath.replace(/^files\//i, `${folder}/`);
+//   if (normalizedRel.includes("/")) {
+//     return encodeURI(`/uploads/${normalizedRel}`);
+//   }
+
+//   return encodeURI(`/uploads/${folder}/${normalizedRel}`);
+// };
 
 // const DetailsPage = () => {
 //   const { state } = useLocation();
@@ -49,21 +83,39 @@
 //     );
 //   }
 
-//   /* 🔹 files → images */
+//   /* 🔹 files / balganama / file_path → images */
 //   let images = [];
-//   if (state.files) {
+//   const hasBalganama = Array.isArray(state?.balganama)
+//     ? state.balganama.length > 0
+//     : Boolean(state?.balganama);
+//   const rawMedia = hasBalganama
+//     ? state.balganama
+//     : (state?.files ?? state?.file_path ?? null);
+
+//   if (rawMedia) {
 //     try {
 //       const parsed =
-//         typeof state.files === "string" ? JSON.parse(state.files) : state.files;
+//         typeof rawMedia === "string" ? JSON.parse(rawMedia) : rawMedia;
+
+//       const folderName = resolveFolderName(state?.type || type, hasBalganama);
 
 //       images = Array.isArray(parsed)
-//         ? parsed.map((imgUrl) => {
-//             const cleanUrl = imgUrl.startsWith("/") ? imgUrl.slice(1) : imgUrl;
-//             return {
-//               url: encodeURI(BASE_URL + cleanUrl),
-//               name: imgUrl.split("/").pop(),
-//             };
-//           })
+//         ? parsed
+//             .map((item) => {
+//               if (typeof item === "string") return item.trim();
+//               if (item && typeof item === "object") {
+//                 return String(item.url || item.path || item.name || "").trim();
+//               }
+//               return "";
+//             })
+//             .filter(Boolean)
+//             .map((imgUrl) => {
+//               const cleanName = imgUrl.split("/").pop().split("?")[0];
+//               return {
+//                 url: buildImageUrl(imgUrl, folderName),
+//                 name: decodeURIComponent(cleanName),
+//               };
+//             })
 //         : [];
 //     } catch (err) {
 //       images = [];
@@ -72,12 +124,16 @@
 
 //   return (
 //     <div className="max-w-7xl mx-auto p-6">
+//       {/* 🔹 دوگمەی گەڕانەوەی مۆدێرن و نەرم */}
 //       <button
 //         onClick={() => navigate(-1)}
-//         className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-semibold mb-6 transition-colors"
+//         className="group flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-indigo-600 text-white text-sm font-medium shadow-lg hover:shadow-indigo-500/25 border border-slate-700 hover:border-indigo-500 transition-all duration-300 mb-6"
 //       >
-//         <ArrowRight size={20} className="rotate-180" />
-//         گەڕانەوە بۆ دواوە
+//         <ArrowRight
+//           size={18}
+//           className="rotate-180 transition-transform duration-300 group-hover:-translate-x-1"
+//         />
+//         <span>گەڕانەوە بۆ دواوە</span>
 //       </button>
 
 //       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -90,7 +146,16 @@
 
 //           <div className="grid grid-cols-1 gap-4">
 //             {Object.entries(state).map(([key, value]) => {
-//               if (["id", "type", "files", "zhmaray_tomar"].includes(key))
+//               if (
+//                 [
+//                   "id",
+//                   "type",
+//                   "files",
+//                   "balganama",
+//                   "file_path",
+//                   "zhmaray_tomar",
+//                 ].includes(key)
+//               )
 //                 return null;
 //               if (!value) return null;
 
@@ -173,11 +238,12 @@
 
 // export default DetailsPage;
 
+
+
 import React from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Bookk from "./Bookk";
-import { BASE_URL } from "../config/api";
 
 /* 🔹 کوردی کردنی کلیلەکان */
 const KURDISH_KEYS = {
@@ -200,14 +266,56 @@ const KURDISH_KEYS = {
   tagekan: "تاگەکان",
 };
 
-// const BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+const resolveFolderName = (type, hasBalganama) => {
+  const cleanType = String(type || "")
+    .trim()
+    .toLowerCase();
+  if (
+    hasBalganama ||
+    cleanType === "file" ||
+    cleanType === "files" ||
+    cleanType === "balganama"
+  ) {
+    return "file";
+  }
+  if (cleanType === "newspaper") return "rojname";
+  if (cleanType === "book" || cleanType === "books") return "keteb";
+  if (cleanType === "handwritten" || cleanType === "manuscripts")
+    return "dastnows";
+  if (cleanType === "audio" || cleanType === "audios") return "deng";
+  if (cleanType === "video" || cleanType === "videos") return "video";
+  if (cleanType === "magazine") return "govar";
+  if (cleanType === "letter") return "nama";
+  if (cleanType === "paragraph" || cleanType === "paragraphs") {
+    return "paragraph";
+  }
+  return cleanType || "file";
+};
+
+const buildImageUrl = (rawPath, folder = "file") => {
+  if (!rawPath || typeof rawPath !== "string") return "";
+  const trimmed = rawPath.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+  const cleanPath = trimmed.replace(/^(\.\.\/)+|^(api\/)?uploads\/|^\//i, "");
+  if (!cleanPath) return "";
+
+  const normalizedRel = cleanPath.replace(
+    /^(files|balganama|videos|manuscripts|audios|books|paragraphs)\//i,
+    `${folder}/`,
+  );
+  if (normalizedRel.includes("/")) {
+    return encodeURI(`/uploads/${normalizedRel}`);
+  }
+
+  return encodeURI(`/uploads/${folder}/${normalizedRel}`);
+};
 
 const DetailsPage = () => {
   const { state } = useLocation();
-  const { type, id } = useParams();
+  const { type } = useParams();
   const navigate = useNavigate();
 
-  // ❌ ئەگەر state نیە (refresh / direct link)
   if (!state) {
     return (
       <div className="text-center mt-20">
@@ -224,21 +332,38 @@ const DetailsPage = () => {
     );
   }
 
-  /* 🔹 files → images */
   let images = [];
-  if (state.files) {
+  const hasBalganama = Array.isArray(state?.balganama)
+    ? state.balganama.length > 0
+    : Boolean(state?.balganama);
+  const rawMedia = hasBalganama
+    ? state.balganama
+    : (state?.files ?? state?.file_path ?? null);
+
+  if (rawMedia) {
     try {
       const parsed =
-        typeof state.files === "string" ? JSON.parse(state.files) : state.files;
+        typeof rawMedia === "string" ? JSON.parse(rawMedia) : rawMedia;
+
+      const folderName = resolveFolderName(state?.type || type, hasBalganama);
 
       images = Array.isArray(parsed)
-        ? parsed.map((imgUrl) => {
-            const cleanUrl = imgUrl.startsWith("/") ? imgUrl.slice(1) : imgUrl;
-            return {
-              url: encodeURI(BASE_URL + cleanUrl),
-              name: imgUrl.split("/").pop(),
-            };
-          })
+        ? parsed
+            .map((item) => {
+              if (typeof item === "string") return item.trim();
+              if (item && typeof item === "object") {
+                return String(item.url || item.path || item.name || "").trim();
+              }
+              return "";
+            })
+            .filter(Boolean)
+            .map((imgUrl) => {
+              const cleanName = imgUrl.split("/").pop().split("?")[0];
+              return {
+                url: buildImageUrl(imgUrl, folderName),
+                name: decodeURIComponent(cleanName),
+              };
+            })
         : [];
     } catch (err) {
       images = [];
@@ -247,7 +372,6 @@ const DetailsPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto p-6">
-      {/* 🔹 دوگمەی گەڕانەوەی مۆدێرن و نەرم */}
       <button
         onClick={() => navigate(-1)}
         className="group flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-indigo-600 text-white text-sm font-medium shadow-lg hover:shadow-indigo-500/25 border border-slate-700 hover:border-indigo-500 transition-all duration-300 mb-6"
@@ -260,7 +384,6 @@ const DetailsPage = () => {
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* 🔹 لای ڕاست: زانیارییەکان */}
         <div className="space-y-6" dir="rtl">
           <h2 className="font-extrabold text-2xl text-gray-800 flex items-center gap-2">
             <span className="w-2 h-2 bg-indigo-600 rounded-full"></span>
@@ -269,7 +392,16 @@ const DetailsPage = () => {
 
           <div className="grid grid-cols-1 gap-4">
             {Object.entries(state).map(([key, value]) => {
-              if (["id", "type", "files", "zhmaray_tomar"].includes(key))
+              if (
+                [
+                  "id",
+                  "type",
+                  "files",
+                  "balganama",
+                  "file_path",
+                  "zhmaray_tomar",
+                ].includes(key)
+              )
                 return null;
               if (!value) return null;
 
@@ -321,7 +453,6 @@ const DetailsPage = () => {
               );
             })}
 
-            {/* 🔹 ژمارەی تۆمار – تەنها جارێک */}
             {state.zhmaray_tomar && (
               <div
                 className="relative col-span-full
@@ -339,7 +470,6 @@ const DetailsPage = () => {
           </div>
         </div>
 
-        {/* 🔹 لای چەپ: وێنەکان */}
         <div className="lg:col-span-3">
           <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 shadow-inner">
             <Bookk images={images} loading={false} />

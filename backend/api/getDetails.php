@@ -5,27 +5,38 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: *");
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// 🔹 بنکەی سەرەکی لینکەکان
-$BASE_URL = "http://localhost/BINKAI-ZHIN/my-project/backend/";
+// بنکەی فایلەکانی ناو D:/uploads/ لە ڕێگای Apache Alias
+$UPLOADS_URL = "http://localhost/uploads/";
 
-// 🔹 Params
-$type = $_GET['type'] ?? '';
+$type = trim($_GET['type'] ?? '');
 $id   = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-// 🔹 تەنها ڕێگە بەم تەیبڵانە بدە
-$allowed = ['govar', 'rojname', 'nama', 'photos'];
+$allowed = [
+    'govar',
+    'rojname',
+    'nama',
+    'photos',
+    'file',
+    'files',
+    'keteb',
+    'dastnows',
+    'deng',
+    'video',
+    'videos',
+    'paragraph',
+    'paragraphs'
+];
 
-if (!in_array($type, $allowed)) {
-    echo json_encode(['error' => 'Invalid type']);
+if (!in_array($type, $allowed, true)) {
+    echo json_encode(['error' => 'Invalid type'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 if ($id <= 0) {
-    echo json_encode(['error' => 'Invalid ID']);
+    echo json_encode(['error' => 'Invalid ID'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// 🔹 دۆزینەوەی داتا
 $sql = "SELECT * FROM `$type` WHERE id = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $id);
@@ -35,31 +46,71 @@ $result = $stmt->get_result();
 $data = $result->fetch_assoc();
 
 if (!$data) {
-    echo json_encode(null);
+    echo json_encode(null, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// 🔹 چاککردنی فایلی وێنەکان بۆ ئەوەی ڕاستەوخۆ کار بکەن
-if (!empty($data['files'])) {
-    $filesArray = json_decode($data['files'], true);
-    
-    if (is_array($filesArray)) {
-        // 🔹 دیاریکردنی فۆڵدەر بەپێی جۆری تەیبڵەکە بە شێوەیەکی داینامیکی
-        // تێبینی: دڵنیابە ناوی فۆڵدەرەکانت لەناو هۆستەکەدا بەم شێوەیەیە
-        $subFolder = "uploads/" . $type . "/"; 
-        
-        $fullPaths = [];
-        foreach ($filesArray as $fileName) {
-            // دروستکردنی لینکی تەواو
-            $fullPaths[] = $BASE_URL . $subFolder . $fileName;
+$hasBalganama = isset($data['balganama'])
+    && trim((string)$data['balganama']) !== ''
+    && trim((string)$data['balganama']) !== '[]'
+    && strtolower(trim((string)$data['balganama'])) !== 'null';
+
+$rawMedia = $hasBalganama
+    ? $data['balganama']
+    : ($data['files'] ?? ($data['file_path'] ?? null));
+
+$fullPaths = [];
+
+if (!empty($rawMedia)) {
+    if (is_array($rawMedia)) {
+        $filesArray = $rawMedia;
+    } else {
+        $trimmedRaw = trim((string)$rawMedia);
+        $decoded = json_decode($trimmedRaw, true);
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+            $filesArray = $decoded;
+        } else {
+            $filesArray = preg_split('/[،,]+/u', $trimmedRaw);
         }
-        
-        // ناردنەوەی لیستەکە وەک Array (پێویست بە json_encode ناکات لێرە چونکە لە کۆتاییدا هەموو داتاکە ئین کۆد دەکرێت)
-        $data['files'] = $fullPaths;
+    }
+
+    if ($hasBalganama || $type === 'file' || $type === 'files') {
+        $subFolder = "file/";
+    } elseif ($type === 'video' || $type === 'videos') {
+        $subFolder = "video/";
+    } elseif ($type === 'paragraph' || $type === 'paragraphs') {
+        $subFolder = "paragraph/";
+    } else {
+        $subFolder = $type . "/";
+    }
+
+    foreach ($filesArray as $fileItem) {
+        if (is_array($fileItem)) {
+            $str = trim((string)($fileItem['url'] ?? $fileItem['path'] ?? $fileItem['name'] ?? ''));
+        } else {
+            $str = trim((string)$fileItem);
+        }
+
+        if ($str === '' || strtolower($str) === 'null') {
+            continue;
+        }
+
+        if (preg_match('/^https?:\/\//i', $str)) {
+            $fullPaths[] = $str;
+        } else {
+            $cleanRel = preg_replace('#^(\.\./)+|^(api/)?uploads/#i', '', ltrim($str, "/"));
+            $cleanRel = preg_replace('#^(files|balganama)/#i', '', $cleanRel);
+
+            if (strpos($cleanRel, $subFolder) === 0) {
+                $fullPaths[] = $UPLOADS_URL . $cleanRel;
+            } else {
+                $fullPaths[] = $UPLOADS_URL . $subFolder . basename($cleanRel);
+            }
+        }
     }
 }
 
-// 🔹 جۆری داتاکە دیاری بکە
+$data['files'] = array_values(array_unique($fullPaths));
 $data['type'] = $type;
 
 echo json_encode($data, JSON_UNESCAPED_UNICODE);

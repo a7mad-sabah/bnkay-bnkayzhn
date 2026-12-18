@@ -1,3 +1,4 @@
+
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
@@ -7,6 +8,7 @@ header("Content-Type: application/json; charset=UTF-8");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit(0);
 
 include "db.php";
+require_once "storage_config.php";
 $conn->set_charset("utf8mb4");
 if ($conn->connect_error) {
   echo json_encode(["status"=>"error","message"=>"DB error"]);
@@ -25,8 +27,7 @@ $dokhi_amanet = $_POST['dokhi_amanet'] ?? "نیە";
 
 /* files */
 $files_arr = [];
-$dir = "../uploads/manuscripts/";
-if (!is_dir($dir)) mkdir($dir,0777,true);
+$dir = getArchiveUploadDir("dastnows");
 
 if (!empty($_FILES['file_path']['name'][0])) {
   foreach ($_FILES['file_path']['name'] as $i=>$n) {
@@ -65,3 +66,4 @@ if ($stmt->execute()) {
 
 $stmt->close();
 $conn->close();
+
