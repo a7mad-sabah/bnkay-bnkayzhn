@@ -80,6 +80,9 @@
 //   "extra_info",
 // ]);
 
+// const TAG_BUTTON_CLASS =
+//   "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-indigo-600/30 text-slate-200 hover:text-indigo-200 border border-slate-700/80 hover:border-indigo-500/50 transition-all cursor-pointer";
+
 // const resolveFolderName = (type, hasBalganama) => {
 //   const cleanType = String(type || "")
 //     .trim()
@@ -354,11 +357,26 @@
 //                           key={`${key}-${idx}`}
 //                           type="button"
 //                           onClick={() => navigateToField(key, trimmed)}
-//                           className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-indigo-600/30 text-slate-200 hover:text-indigo-200 border border-slate-700/80 hover:border-indigo-500/50 transition-all cursor-pointer"
+//                           className={TAG_BUTTON_CLASS}
 //                         >
 //                           {trimmed}
 //                         </button>
 //                       ))}
+//                     </div>
+//                   ) : isLinkable ? (
+//                     <div className="flex flex-wrap gap-1.5 mt-1">
+//                       <button
+//                         type="button"
+//                         dir={key === "znciray_gshti" ? "ltr" : undefined}
+//                         onClick={() => navigateToField(key, value)}
+//                         className={`${TAG_BUTTON_CLASS} ${
+//                           key === "znciray_gshti"
+//                             ? "text-left font-mono font-semibold"
+//                             : ""
+//                         }`}
+//                       >
+//                         {String(value)}
+//                       </button>
 //                     </div>
 //                   ) : (
 //                     <div
@@ -369,16 +387,7 @@
 //                           : "text-base font-medium leading-snug"
 //                       } ${key === "znciray_gshti" ? "text-left font-mono font-semibold" : ""}`}
 //                     >
-//                       {isLinkable ? (
-//                         <span
-//                           onClick={() => navigateToField(key, value)}
-//                           className="cursor-pointer hover:underline hover:text-indigo-400 transition-colors"
-//                         >
-//                           {String(value)}
-//                         </span>
-//                       ) : (
-//                         String(value)
-//                       )}
+//                       {String(value)}
 //                     </div>
 //                   )}
 //                 </div>
@@ -405,9 +414,6 @@
 // };
 
 // export default Details;
-
-
-
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -523,20 +529,37 @@ const resolveFolderName = (type, hasBalganama) => {
 const buildImageUrl = (rawPath, folder = "file") => {
   if (!rawPath || typeof rawPath !== "string") return "";
   const trimmed = rawPath.trim();
-  if (/^https?:\/\//i.test(trimmed)) return encodeURI(trimmed);
+  const cleanBase = String(BASE_URL || "").replace(/\/+$/, "");
 
-  const cleanPath = trimmed.replace(/^(\.\.\/)+|^(api\/)?uploads\/|^\//i, "");
+  if (/^https?:\/\//i.test(trimmed)) {
+    const afterUploads = trimmed.split(/\/uploads\//i)[1];
+    if (afterUploads) {
+      const relPath = decodeURIComponent(afterUploads.split("?")[0]).replace(
+        /^\/+/,
+        "",
+      );
+      return `${cleanBase}/get_file.php?file=${encodeURIComponent(relPath)}`;
+    }
+    return encodeURI(trimmed);
+  }
+
+  const noDrive = trimmed.replace(/^[a-zA-Z]:[\\/]+/i, "");
+  const normalizedSlashes = noDrive.replace(/\\/g, "/");
+  const cleanPath = normalizedSlashes.replace(
+    /^(\.\.\/)+|^(api\/)?uploads\/|^\//i,
+    "",
+  );
   if (!cleanPath) return "";
 
   const normalizedRel = cleanPath.replace(
     /^(files|balganama|videos|manuscripts|audios|books|paragraphs)\//i,
     `${folder}/`,
   );
-  if (normalizedRel.includes("/")) {
-    return encodeURI(`/uploads/${normalizedRel}`);
-  }
+  const finalRel = normalizedRel.includes("/")
+    ? normalizedRel
+    : `${folder}/${normalizedRel}`;
 
-  return encodeURI(`/uploads/${folder}/${normalizedRel}`);
+  return `${cleanBase}/get_file.php?file=${encodeURIComponent(finalRel)}`;
 };
 
 const parseMediaList = (rawValue, folder) => {
