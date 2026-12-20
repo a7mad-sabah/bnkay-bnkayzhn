@@ -167,12 +167,52 @@
     "klili_shwen": "کلیلی شوێن",
     "znciray_gshti": "زنجیرەی گشتی",
     "nawnishani_balganama": "ناونیشانی بەڵگەنامە",
-    "zhmaray_para": "ژمارەی پەڕە",
     "rozhi_krdnawa": "ڕۆژی کردنەوە",
     "rozhi_daxstn": "ڕۆژی داخستن",
     "babatakan": "بابەتەکان",
     "puxta": "پوختە",
     "rekxar": "ڕێکخەر",
     "rozh": "ڕۆژ"
+  },
+  "bookk": {
+    "noFiles": "هیچ فایلێک نیە",
+    "unnamed": "بێ ناو",
+    "imageLabel": "وێنە",
+    "serverError": "وێنەکە لە سێرڤەرەوە نەگەڕایەوە",
+    "loadFailed": "وێنەکە نەخوێنرایەوە",
+    "openFullscreen": "کلیک بکە بۆ کردنەوە بە تەواوی شاشە",
+    "noImage": "بێ وێنە",
+    "close": "داخستن",
+    "prev": "پێشوو",
+    "next": "دواتر",
+    "zoomIn": "گەورەکردن",
+    "zoomOut": "بچووککردنەوە",
+    "resetView": "ڕێکخستنەوەی دیمەن",
+    "rotate": "سووڕاندن",
+    "print": "چاپکردن",
+    "pageOf": "پەڕەی {{current}} لە {{total}} ({{count}} فایل)",
+    "pagePlaceholder": "پەڕە",
+    "go": "بڕۆ"
+  },
+  "dataList": {
+    "filesModalTitle": "فایلەکانی هاوپێچکراو",
+    "noFiles": "هیچ فایلێک نییە",
+    "preview": "پیشاندان",
+    "download": "داگرتن",
+    "close": "داخستن",
+    "imageLoadFailed": "وێنەکە بار نەبوو.",
+    "downloadFile": "داگرتنی فایل",
+    "showFiles": "پیشاندانی فایلەکان",
+    "searchByRecordPlaceholder": "گەڕان بەپێی ژمارەی تۆمار ...",
+    "importBackup": "دانانی داتابەیس",
+    "importing": "لە کاتی داناندایە...",
+    "importSuccess": "✅ باکەپ بە سەرکەوتوویی دانرا!",
+    "importError": "⚠ هەڵە لە دانانی باکەپ!",
+    "importInvalidFormat": "تەنها فایلی .sql یان .json ڕێگەپێدراوە.",
+    "columns": {
+      "id": "ئایدی",
+      "files": "پەڕگەکان",
+      "balganama": "بەڵگەنامە"
+    }
   }
 }

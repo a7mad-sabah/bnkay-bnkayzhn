@@ -1,381 +1,6 @@
-// import React, { useState, useEffect, useRef, useCallback } from "react";
-// import {
-//   X,
-//   ZoomIn,
-//   ZoomOut,
-//   ChevronLeft,
-//   ChevronRight,
-//   RotateCcw,
-//   Printer,
-// } from "lucide-react";
-
-// const Bookk = ({ images = [], loading }) => {
-//   const [activeIndex, setActiveIndex] = useState(0);
-//   const [open, setOpen] = useState(false);
-//   const [scale, setScale] = useState(1);
-//   const [rotation, setRotation] = useState(0);
-//   const [failedUrls, setFailedUrls] = useState({});
-
-//   const [position, setPosition] = useState({ x: 0, y: 0 });
-//   const [dragging, setDragging] = useState(false);
-//   const [start, setStart] = useState({ x: 0, y: 0 });
-
-//   const stageRef = useRef(null);
-//   const printFrameRef = useRef(null);
-
-//   useEffect(() => {
-//     setActiveIndex(0);
-//     setFailedUrls({});
-//   }, [images]);
-
-//   const safeIndex =
-//     images.length > 0 ? Math.min(activeIndex, images.length - 1) : 0;
-
-//   const clampPosition = useCallback((nextX, nextY, currentScale) => {
-//     if (currentScale <= 1 || !stageRef.current) {
-//       return { x: 0, y: 0 };
-//     }
-
-//     const rect = stageRef.current.getBoundingClientRect();
-//     const maxOffsetX = Math.max(0, ((currentScale - 1) * rect.width) / 2);
-//     const maxOffsetY = Math.max(0, ((currentScale - 1) * rect.height) / 2);
-
-//     return {
-//       x: Math.min(maxOffsetX, Math.max(-maxOffsetX, nextX)),
-//       y: Math.min(maxOffsetY, Math.max(-maxOffsetY, nextY)),
-//     };
-//   }, []);
-
-//   /* ⛔ Disable Right Click (Global) */
-//   useEffect(() => {
-//     const blockContext = (e) => e.preventDefault();
-//     document.addEventListener("contextmenu", blockContext);
-//     return () => document.removeEventListener("contextmenu", blockContext);
-//   }, []);
-
-//   /* ⛔ Disable Ctrl + S / U / P */
-//   useEffect(() => {
-//     const blockKeys = (e) => {
-//       if (
-//         (e.ctrlKey || e.metaKey) &&
-//         ["s", "u", "p"].includes(e.key.toLowerCase())
-//       ) {
-//         e.preventDefault();
-//         e.stopPropagation();
-//       }
-//     };
-//     document.addEventListener("keydown", blockKeys);
-//     return () => document.removeEventListener("keydown", blockKeys);
-//   }, []);
-
-//   /* ⌨ Keyboard navigation */
-//   useEffect(() => {
-//     if (!open || !images.length) return;
-
-//     const handleKey = (e) => {
-//       if (e.key === "ArrowRight")
-//         setActiveIndex((i) => (i + 1) % images.length);
-//       if (e.key === "ArrowLeft")
-//         setActiveIndex((i) => (i === 0 ? images.length - 1 : i - 1));
-//       if (e.key === "Escape") setOpen(false);
-//     };
-
-//     window.addEventListener("keydown", handleKey);
-//     return () => window.removeEventListener("keydown", handleKey);
-//   }, [open, images.length]);
-
-//   useEffect(() => {
-//     setScale(1);
-//     setRotation(0);
-//     setPosition({ x: 0, y: 0 });
-//     setDragging(false);
-//   }, [safeIndex, open]);
-
-//   useEffect(() => {
-//     setPosition((prev) => clampPosition(prev.x, prev.y, scale));
-//   }, [scale, clampPosition]);
-
-//   const canPan = scale > 1;
-
-//   const handleMouseDown = (e) => {
-//     if (!canPan) return;
-//     setDragging(true);
-//     setStart({
-//       x: e.clientX - position.x,
-//       y: e.clientY - position.y,
-//     });
-//   };
-
-//   const handleMouseMove = (e) => {
-//     if (!dragging) return;
-//     const rawX = e.clientX - start.x;
-//     const rawY = e.clientY - start.y;
-//     setPosition(clampPosition(rawX, rawY, scale));
-//   };
-
-//   const handleMouseUp = () => setDragging(false);
-
-//   const handleZoomIn = () => {
-//     setScale((s) => Math.min(Number((s + 0.25).toFixed(2)), 3));
-//   };
-
-//   const handleZoomOut = () => {
-//     setScale((s) => {
-//       const next = Math.max(Number((s - 0.25).toFixed(2)), 1);
-//       if (next === 1) {
-//         setPosition({ x: 0, y: 0 });
-//       }
-//       return next;
-//     });
-//   };
-
-//   const handleImageError = (url) => {
-//     if (!url) return;
-//     setFailedUrls((prev) => ({ ...prev, [url]: true }));
-//   };
-
-//   /* 🖨 Print ALL images (each image on its own page) */
-//   const handlePrint = () => {
-//     const iframe = printFrameRef.current;
-//     const doc = iframe?.contentWindow?.document;
-//     if (!doc) return;
-
-//     doc.open();
-//     doc.write(`
-//       <html>
-//         <head>
-//           <style>
-//             @media print {
-//               body {
-//                 margin: 0;
-//                 padding: 20px;
-//               }
-//               .page {
-//                 page-break-after: always;
-//                 display: flex;
-//                 justify-content: center;
-//                 align-items: center;
-//                 height: 100vh;
-//               }
-//               img {
-//                 max-width: 100%;
-//                 max-height: 100%;
-//                 object-fit: contain;
-//               }
-//             }
-//           </style>
-//         </head>
-//         <body>
-//           ${images
-//             .map(
-//               (img) => `
-//                 <div class="page">
-//                   <img src="${img.url}" />
-//                 </div>
-//               `,
-//             )
-//             .join("")}
-//         </body>
-//       </html>
-//     `);
-//     doc.close();
-
-//     iframe.contentWindow.focus();
-//     iframe.contentWindow.print();
-//   };
-
-//   if (loading)
-//     return <div className="h-[500px] bg-gray-200 animate-pulse rounded-xl" />;
-
-//   if (!images.length)
-//     return <p className="text-center text-gray-500">هیچ فایلێک نیە</p>;
-
-//   const activeImage = images[safeIndex];
-//   const isActiveFailed = Boolean(failedUrls[activeImage.url]);
-
-//   return (
-//     <div className="select-none">
-//       {/* Active Image */}
-//       {isActiveFailed ? (
-//         <div
-//           onClick={() => setOpen(true)}
-//           className="w-full h-[550px] flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 text-slate-400 text-sm gap-2 cursor-pointer"
-//         >
-//           <span>وێنەکە نەخوێنرایەوە</span>
-//           <span className="text-xs text-slate-500 break-all px-4">
-//             {activeImage.url}
-//           </span>
-//         </div>
-//       ) : (
-//         <img
-//           src={activeImage.url}
-//           alt={activeImage.name}
-//           draggable={false}
-//           onError={() => handleImageError(activeImage.url)}
-//           onDragStart={(e) => e.preventDefault()}
-//           onContextMenu={(e) => e.preventDefault()}
-//           onMouseDown={(e) => e.preventDefault()}
-//           className="w-full h-[550px] object-contain rounded-xl cursor-pointer"
-//           onClick={() => setOpen(true)}
-//           style={{ userSelect: "none" }}
-//         />
-//       )}
-
-//       {/* Thumbnails */}
-//       <div className="flex gap-3 mt-4 overflow-x-auto">
-//         {images.map((img, i) => (
-//           <div key={i} className="flex flex-col items-center">
-//             {failedUrls[img.url] ? (
-//               <div
-//                 onClick={() => setActiveIndex(i)}
-//                 className={`h-28 w-20 flex items-center justify-center text-[10px] text-center text-slate-400 bg-slate-950 rounded cursor-pointer border-2 ${
-//                   i === safeIndex ? "border-indigo-500" : "border-slate-800"
-//                 }`}
-//               >
-//                 بێ وێنە
-//               </div>
-//             ) : (
-//               <img
-//                 src={img.url}
-//                 alt={img.name}
-//                 draggable={false}
-//                 onError={() => handleImageError(img.url)}
-//                 onDragStart={(e) => e.preventDefault()}
-//                 onContextMenu={(e) => e.preventDefault()}
-//                 onClick={() => setActiveIndex(i)}
-//                 className={`h-28 w-20 object-cover rounded cursor-pointer border-2 ${
-//                   i === safeIndex ? "border-indigo-500" : "border-transparent"
-//                 }`}
-//                 style={{ userSelect: "none" }}
-//               />
-//             )}
-//             <span className="text-xs mt-1 text-gray-400">{img.name}</span>
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Modal */}
-//       {open && (
-//         <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center p-4 md:p-8">
-//           <button
-//             type="button"
-//             className="absolute top-5 right-5 text-white hover:text-indigo-400 transition-colors cursor-pointer z-20"
-//             onClick={() => setOpen(false)}
-//           >
-//             <X size={32} />
-//           </button>
-
-//           <button
-//             type="button"
-//             className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-indigo-400 transition-colors cursor-pointer z-20"
-//             onClick={() =>
-//               setActiveIndex(
-//                 safeIndex === 0 ? images.length - 1 : safeIndex - 1,
-//               )
-//             }
-//           >
-//             <ChevronLeft size={40} />
-//           </button>
-
-//           <div
-//             ref={stageRef}
-//             onMouseDown={handleMouseDown}
-//             onMouseMove={handleMouseMove}
-//             onMouseUp={handleMouseUp}
-//             onMouseLeave={handleMouseUp}
-//             className="relative w-full max-w-5xl h-[74vh] rounded-2xl border border-white/15 bg-black/60 overflow-hidden flex items-center justify-center shadow-2xl"
-//             style={{
-//               cursor: canPan ? (dragging ? "grabbing" : "grab") : "default",
-//             }}
-//           >
-//             {isActiveFailed ? (
-//               <div className="text-center text-slate-300 space-y-2 px-4">
-//                 <p className="text-sm font-semibold">
-//                   وێنەکە لە سێرڤەرەوە نەگەڕایەوە
-//                 </p>
-//                 <p className="text-xs text-slate-400 break-all">
-//                   {activeImage.url}
-//                 </p>
-//               </div>
-//             ) : (
-//               <img
-//                 src={activeImage.url}
-//                 alt={activeImage.name}
-//                 draggable={false}
-//                 onError={() => handleImageError(activeImage.url)}
-//                 onDragStart={(e) => e.preventDefault()}
-//                 onContextMenu={(e) => e.preventDefault()}
-//                 style={{
-//                   userSelect: "none",
-//                   transform: `
-//                     translate(${position.x}px, ${position.y}px)
-//                     scale(${scale})
-//                     rotate(${rotation}deg)
-//                   `,
-//                 }}
-//                 className="max-w-full max-h-full object-contain transition-transform duration-150"
-//               />
-//             )}
-//           </div>
-
-//           <button
-//             type="button"
-//             className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-indigo-400 transition-colors cursor-pointer z-20"
-//             onClick={() => setActiveIndex((safeIndex + 1) % images.length)}
-//           >
-//             <ChevronRight size={40} />
-//           </button>
-
-//           <div className="mt-5 flex items-center gap-3 bg-black/70 border border-white/15 px-4 py-2 rounded-full backdrop-blur-sm z-20">
-//             <button
-//               type="button"
-//               onClick={handleZoomIn}
-//               title="Zoom In"
-//               className="p-1.5 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
-//             >
-//               <ZoomIn size={20} />
-//             </button>
-//             <button
-//               type="button"
-//               onClick={handleZoomOut}
-//               title="Zoom Out"
-//               className="p-1.5 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
-//             >
-//               <ZoomOut size={20} />
-//             </button>
-//             <button
-//               type="button"
-//               onClick={() => setRotation((r) => r + 90)}
-//               title="Rotate"
-//               className="p-1.5 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
-//             >
-//               <RotateCcw size={20} />
-//             </button>
-//             <button
-//               type="button"
-//               onClick={handlePrint}
-//               title="Print"
-//               className="p-1.5 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
-//             >
-//               <Printer size={20} />
-//             </button>
-//           </div>
-
-//           <iframe
-//             ref={printFrameRef}
-//             style={{ display: "none" }}
-//             title="print-frame"
-//           />
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default Bookk;
-
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import {
   X,
   ZoomIn,
@@ -388,8 +13,29 @@ import {
   FileText,
 } from "lucide-react";
 
+const THUMBNAILS_PER_PAGE = 10;
+
 const isPdfFile = (name = "", url = "") =>
   /\.pdf(\?.*)?$/i.test(String(name || url).trim());
+
+const getVisiblePages = (current, total) => {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = new Set([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+
+  const result = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+      result.push("...");
+    }
+    result.push(sorted[i]);
+  }
+  return result;
+};
 
 const Bookk = ({
   images = [],
@@ -399,7 +45,13 @@ const Bookk = ({
   handToolActive,
   setHandToolActive,
 }) => {
+  const { t, i18n } = useTranslation();
+  const langKey = (i18n.language || "ku").split("-")[0];
+  const isRtl = ["ku", "ar", "fa"].includes(langKey);
+
   const [activeIndex, setActiveIndex] = useState(0);
+  const [thumbPage, setThumbPage] = useState(1);
+  const [jumpPage, setJumpPage] = useState("");
   const [open, setOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -414,11 +66,39 @@ const Bookk = ({
 
   useEffect(() => {
     setActiveIndex(0);
+    setThumbPage(1);
+    setJumpPage("");
     setFailedUrls({});
   }, [images]);
 
   const safeIndex =
     images.length > 0 ? Math.min(activeIndex, images.length - 1) : 0;
+
+  const totalThumbPages = Math.max(
+    1,
+    Math.ceil(images.length / THUMBNAILS_PER_PAGE),
+  );
+  const safeThumbPage = Math.min(thumbPage, totalThumbPages);
+  const thumbStartIndex = (safeThumbPage - 1) * THUMBNAILS_PER_PAGE;
+  const paginatedThumbnails = images.slice(
+    thumbStartIndex,
+    thumbStartIndex + THUMBNAILS_PER_PAGE,
+  );
+
+  useEffect(() => {
+    const targetPage = Math.floor(safeIndex / THUMBNAILS_PER_PAGE) + 1;
+    setThumbPage(targetPage);
+  }, [safeIndex]);
+
+  const handleJumpPageSubmit = (e) => {
+    e.preventDefault();
+    const num = parseInt(jumpPage, 10);
+    if (!Number.isNaN(num) && num >= 1 && num <= totalThumbPages) {
+      setThumbPage(num);
+      setActiveIndex((num - 1) * THUMBNAILS_PER_PAGE);
+      setJumpPage("");
+    }
+  };
 
   const clampPosition = useCallback((nextX, nextY, currentScale) => {
     if (currentScale <= 1 || !stageRef.current) {
@@ -595,7 +275,7 @@ const Bookk = ({
     );
 
   if (!images.length)
-    return <p className="text-center text-gray-500">هیچ فایلێک نیە</p>;
+    return <p className="text-center text-gray-500">{t("bookk.noFiles")}</p>;
 
   const activeImage = images[safeIndex];
   const isActiveFailed = Boolean(failedUrls[activeImage.url]);
@@ -608,6 +288,7 @@ const Bookk = ({
     >
       {/* Top Bar */}
       <div
+        dir={isRtl ? "rtl" : "ltr"}
         onClick={(e) => e.stopPropagation()}
         className="flex items-center justify-between px-5 md:px-8 py-3.5 bg-slate-900/95 border-b border-slate-800 z-20 shrink-0"
       >
@@ -615,19 +296,19 @@ const Bookk = ({
           <span className="px-2.5 py-1 rounded-lg bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold shrink-0">
             {safeIndex + 1} / {images.length}
           </span>
-          <span className="text-sm font-semibold text-white truncate">
-            {activeImage.name}
+          <span className="text-sm font-semibold text-white truncate" dir="ltr">
+            {activeImage.name || t("bookk.unnamed")}
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setOpen(false)}
-          title="داخستن"
+          title={t("bookk.close")}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
         >
           <X size={18} />
-          <span>داخستن</span>
+          <span>{t("bookk.close")}</span>
         </button>
       </div>
 
@@ -645,7 +326,7 @@ const Bookk = ({
                 safeIndex === 0 ? images.length - 1 : safeIndex - 1,
               )
             }
-            title="پێشوو"
+            title={t("bookk.prev")}
           >
             <ChevronLeft size={28} />
           </button>
@@ -665,22 +346,20 @@ const Bookk = ({
           {isActivePdf ? (
             <iframe
               src={activeImage.url}
-              title={activeImage.name}
+              title={activeImage.name || "PDF"}
               className="w-full h-full rounded-xl border border-slate-800 bg-white"
             />
           ) : isActiveFailed ? (
             <div className="text-center text-slate-300 space-y-2 px-4">
-              <p className="text-sm font-semibold">
-                وێنەکە لە سێرڤەرەوە نەگەڕایەوە
-              </p>
-              <p className="text-xs text-slate-400 break-all">
-                {activeImage.url}
+              <p className="text-sm font-semibold">{t("bookk.serverError")}</p>
+              <p className="text-xs text-slate-400 break-all" dir="ltr">
+                {activeImage.name || t("bookk.unnamed")}
               </p>
             </div>
           ) : (
             <img
               src={activeImage.url}
-              alt={activeImage.name}
+              alt={activeImage.name || t("bookk.imageLabel")}
               draggable={false}
               onError={() => handleImageError(activeImage.url)}
               onDragStart={(e) => e.preventDefault()}
@@ -703,7 +382,7 @@ const Bookk = ({
             type="button"
             className="fixed right-4 md:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-900/85 hover:bg-indigo-600 text-white border border-slate-700/80 transition-all cursor-pointer z-20"
             onClick={() => setActiveIndex((safeIndex + 1) % images.length)}
-            title="دواتر"
+            title={t("bookk.next")}
           >
             <ChevronRight size={28} />
           </button>
@@ -719,7 +398,7 @@ const Bookk = ({
           <button
             type="button"
             onClick={handleZoomIn}
-            title="Zoom In"
+            title={t("bookk.zoomIn")}
             className="p-2 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
           >
             <ZoomIn size={20} />
@@ -730,7 +409,7 @@ const Bookk = ({
           <button
             type="button"
             onClick={handleZoomOut}
-            title="Zoom Out"
+            title={t("bookk.zoomOut")}
             className="p-2 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
           >
             <ZoomOut size={20} />
@@ -738,7 +417,7 @@ const Bookk = ({
           <button
             type="button"
             onClick={handleResetView}
-            title="Reset View"
+            title={t("bookk.resetView")}
             className="p-2 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
           >
             <Maximize2 size={18} />
@@ -746,7 +425,7 @@ const Bookk = ({
           <button
             type="button"
             onClick={() => setRotation((r) => r + 90)}
-            title="Rotate"
+            title={t("bookk.rotate")}
             className="p-2 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
           >
             <RotateCcw size={20} />
@@ -754,7 +433,7 @@ const Bookk = ({
           <button
             type="button"
             onClick={handlePrint}
-            title="Print"
+            title={t("bookk.print")}
             className="p-2 rounded-full text-white hover:bg-white/15 transition-colors cursor-pointer"
           >
             <Printer size={20} />
@@ -771,7 +450,10 @@ const Bookk = ({
   ) : null;
 
   return (
-    <div className="select-none">
+    <div
+      dir={isRtl ? "rtl" : "ltr"}
+      className="select-none min-w-0 max-w-full overflow-hidden"
+    >
       {/* Active Image / File */}
       {isActivePdf ? (
         <div
@@ -779,9 +461,11 @@ const Bookk = ({
           className="w-full h-[550px] flex flex-col items-center justify-center rounded-xl border border-slate-700 bg-slate-950/70 text-slate-200 gap-3 cursor-pointer hover:border-indigo-500 transition-colors"
         >
           <FileText size={48} className="text-indigo-400" />
-          <span className="text-sm font-semibold">{activeImage.name}</span>
+          <span className="text-sm font-semibold" dir="ltr">
+            {activeImage.name || t("bookk.unnamed")}
+          </span>
           <span className="text-xs text-slate-400">
-            کلیک بکە بۆ کردنەوە بە تەواوی شاشە
+            {t("bookk.openFullscreen")}
           </span>
         </div>
       ) : isActiveFailed ? (
@@ -789,15 +473,15 @@ const Bookk = ({
           onClick={() => setOpen(true)}
           className="w-full h-[550px] flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 text-slate-400 text-sm gap-2 cursor-pointer"
         >
-          <span>وێنەکە نەخوێنرایەوە</span>
-          <span className="text-xs text-slate-500 break-all px-4">
-            {activeImage.url}
+          <span>{t("bookk.loadFailed")}</span>
+          <span className="text-xs text-slate-500 break-all px-4" dir="ltr">
+            {activeImage.name || t("bookk.unnamed")}
           </span>
         </div>
       ) : (
         <img
           src={activeImage.url}
-          alt={activeImage.name}
+          alt={activeImage.name || t("bookk.imageLabel")}
           draggable={false}
           onError={() => handleImageError(activeImage.url)}
           onDragStart={(e) => e.preventDefault()}
@@ -809,51 +493,136 @@ const Bookk = ({
         />
       )}
 
-      {/* Thumbnails */}
-      <div className="flex gap-3 mt-4 overflow-x-auto">
-        {images.map((img, i) => {
+      {/* Thumbnails (10 per page) */}
+      <div className="flex gap-3 mt-4 overflow-x-auto pb-1 max-w-full">
+        {paginatedThumbnails.map((img, localIdx) => {
+          const i = thumbStartIndex + localIdx;
           const isThumbPdf = isPdfFile(img.name, img.url);
           return (
-            <div key={i} className="flex flex-col items-center">
+            <div key={i} className="flex flex-col items-center shrink-0">
               {isThumbPdf ? (
                 <div
                   onClick={() => setActiveIndex(i)}
-                  className={`h-28 w-20 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 bg-slate-950 rounded cursor-pointer border-2 ${
+                  className={`h-24 w-16 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 bg-slate-950 rounded cursor-pointer border-2 ${
                     i === safeIndex ? "border-indigo-500" : "border-slate-800"
                   }`}
                 >
-                  <FileText size={20} className="text-indigo-400" />
+                  <FileText size={18} className="text-indigo-400" />
                   <span>PDF</span>
                 </div>
               ) : failedUrls[img.url] ? (
                 <div
                   onClick={() => setActiveIndex(i)}
-                  className={`h-28 w-20 flex items-center justify-center text-[10px] text-center text-slate-400 bg-slate-950 rounded cursor-pointer border-2 ${
+                  className={`h-24 w-16 flex items-center justify-center text-[10px] text-center text-slate-400 bg-slate-950 rounded cursor-pointer border-2 ${
                     i === safeIndex ? "border-indigo-500" : "border-slate-800"
                   }`}
                 >
-                  بێ وێنە
+                  {t("bookk.noImage")}
                 </div>
               ) : (
                 <img
                   src={img.url}
-                  alt={img.name}
+                  alt={img.name || t("bookk.imageLabel")}
                   draggable={false}
                   onError={() => handleImageError(img.url)}
                   onDragStart={(e) => e.preventDefault()}
                   onContextMenu={(e) => e.preventDefault()}
                   onClick={() => setActiveIndex(i)}
-                  className={`h-28 w-20 object-cover rounded cursor-pointer border-2 ${
+                  className={`h-24 w-16 object-cover rounded cursor-pointer border-2 ${
                     i === safeIndex ? "border-indigo-500" : "border-transparent"
                   }`}
                   style={{ userSelect: "none" }}
                 />
               )}
-              <span className="text-xs mt-1 text-gray-400">{img.name}</span>
+              <span
+                className="text-[11px] mt-1 text-gray-400 max-w-[68px] truncate"
+                dir="ltr"
+              >
+                {img.name || t("bookk.unnamed")}
+              </span>
             </div>
           );
         })}
       </div>
+
+      {/* Compact Page Navigation */}
+      {totalThumbPages > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs text-slate-300 min-w-0 max-w-full">
+          <span className="shrink-0">
+            {t("bookk.pageOf", {
+              current: safeThumbPage,
+              total: totalThumbPages,
+              count: images.length,
+            })}
+          </span>
+
+          <div className="flex flex-wrap items-center gap-1 min-w-0">
+            <button
+              type="button"
+              onClick={() => setThumbPage((p) => Math.max(1, p - 1))}
+              disabled={safeThumbPage === 1}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white transition-colors cursor-pointer"
+            >
+              {isRtl ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+              <span>{t("bookk.prev")}</span>
+            </button>
+
+            {getVisiblePages(safeThumbPage, totalThumbPages).map((item, idx) =>
+              item === "..." ? (
+                <span key={`dots-${idx}`} className="px-1.5 text-slate-500">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setThumbPage(item)}
+                  className={`min-w-[28px] h-7 px-2 rounded-lg font-semibold transition-colors cursor-pointer ${
+                    item === safeThumbPage
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-800/90 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  {item}
+                </button>
+              ),
+            )}
+
+            <button
+              type="button"
+              onClick={() =>
+                setThumbPage((p) => Math.min(totalThumbPages, p + 1))
+              }
+              disabled={safeThumbPage === totalThumbPages}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white transition-colors cursor-pointer"
+            >
+              <span>{t("bookk.next")}</span>
+              {isRtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+            </button>
+
+            <form
+              onSubmit={handleJumpPageSubmit}
+              className="flex items-center gap-1 ms-1"
+            >
+              <input
+                type="number"
+                min={1}
+                max={totalThumbPages}
+                value={jumpPage}
+                onChange={(e) => setJumpPage(e.target.value)}
+                placeholder={t("bookk.pagePlaceholder")}
+                className="w-16 h-7 px-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-center focus:outline-none focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                className="h-7 px-2.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold cursor-pointer"
+              >
+                {t("bookk.go")}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {typeof document !== "undefined" &&
         createPortal(modalContent, document.body)}

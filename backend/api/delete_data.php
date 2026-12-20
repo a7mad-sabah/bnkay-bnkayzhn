@@ -1,3 +1,5 @@
+
+
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
@@ -54,7 +56,9 @@ function deleteFilesFromDisk($rawValue, string $folderName): void {
         return;
     }
 
-    $dir = rtrim(getArchiveUploadDir($folderName), "/\\") . DIRECTORY_SEPARATOR;
+    $storageRoot = realpath(ARCHIVE_STORAGE_ROOT);
+    $rootPrefix = $storageRoot ? rtrim($storageRoot, "\\/") . DIRECTORY_SEPARATOR : '';
+    $sectionDir = rtrim(getArchiveUploadDir($folderName), "/\\");
 
     foreach ($items as $item) {
         if (is_array($item)) {
@@ -68,14 +72,19 @@ function deleteFilesFromDisk($rawValue, string $folderName): void {
             continue;
         }
 
-        $pathPart = parse_url($name, PHP_URL_PATH);
-        $normalizedSlash = str_replace("\\", "/", $pathPart ?: $name);
-        $safeName = basename($normalizedSlash);
+        $pathPart = parse_url($name, PHP_URL_PATH) ?: $name;
+        $rel = str_replace("\\", "/", $pathPart);
+        $rel = preg_replace('#^(/+|\.\./)+#', '', $rel);
+        $rel = preg_replace('#^(api/)?uploads/#i', '', $rel);
+        if (stripos($rel, $folderName . "/") === 0) {
+            $rel = substr($rel, strlen($folderName) + 1);
+        }
 
-        if ($safeName !== "" && $safeName !== "." && $safeName !== "..") {
-            $filePath = $dir . $safeName;
-            if (is_file($filePath)) {
-                @unlink($filePath);
+        if ($rel !== "" && $rel !== "." && $rel !== "..") {
+            $candidate = $sectionDir . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $rel);
+            $realFile = realpath($candidate);
+            if ($realFile && $rootPrefix !== '' && strpos($realFile, $rootPrefix) === 0 && is_file($realFile)) {
+                @unlink($realFile);
             }
         }
     }

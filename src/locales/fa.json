@@ -173,5 +173,46 @@
     "puxta": "خلاصه",
     "rekxar": "تنظیم‌کننده",
     "rozh": "تاریخ"
+  },
+  "bookk": {
+    "noFiles": "هیچ فایلی وجود ندارد",
+    "unnamed": "بدون نام",
+    "imageLabel": "تصویر",
+    "serverError": "تصویر از سرور دریافت نشد",
+    "loadFailed": "بارگذاری تصویر ناموفق بود",
+    "openFullscreen": "برای باز کردن در تمام‌صفحه کلیک کنید",
+    "noImage": "بدون تصویر",
+    "close": "بستن",
+    "prev": "قبلی",
+    "next": "بعدی",
+    "zoomIn": "بزرگ‌نمایی",
+    "zoomOut": "کوچک‌نمایی",
+    "resetView": "بازنشانی نما",
+    "rotate": "چرخش",
+    "print": "چاپ",
+    "pageOf": "صفحه {{current}} از {{total}} ({{count}} فایل)",
+    "pagePlaceholder": "صفحه",
+    "go": "برو"
+  },
+  "dataList": {
+    "filesModalTitle": "فایل‌های پیوست‌شده",
+    "noFiles": "هیچ فایلی وجود ندارد",
+    "preview": "پیش‌نمایش",
+    "download": "دانلود",
+    "close": "بستن",
+    "imageLoadFailed": "بارگذاری تصویر ناموفق بود.",
+    "downloadFile": "دانلود فایل",
+    "showFiles": "نمایش فایل‌ها",
+    "searchByRecordPlaceholder": "جستجو بر اساس شماره ثبت ...",
+    "importBackup": "وارد کردن پایگاه داده",
+    "importing": "در حال وارد کردن...",
+    "importSuccess": "✅ پشتیبان با موفقیت وارد شد!",
+    "importError": "⚠ خطا در وارد کردن پشتیبان!",
+    "importInvalidFormat": "فقط فایل‌های .sql یا .json مجاز هستند.",
+    "columns": {
+      "id": "شناسه",
+      "files": "فایل‌ها",
+      "balganama": "سند"
+    }
   }
 }

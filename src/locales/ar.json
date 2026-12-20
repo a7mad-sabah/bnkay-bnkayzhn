@@ -173,5 +173,46 @@
     "puxta": "الملخص",
     "rekxar": "المنظم",
     "rozh": "التاريخ"
+  },
+  "bookk": {
+    "noFiles": "لا توجد ملفات",
+    "unnamed": "بدون اسم",
+    "imageLabel": "صورة",
+    "serverError": "لم يتم استرجاع الصورة من الخادم",
+    "loadFailed": "تعذر تحميل الصورة",
+    "openFullscreen": "انقر للفتح بملء الشاشة",
+    "noImage": "لا توجد صورة",
+    "close": "إغلاق",
+    "prev": "السابق",
+    "next": "التالي",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "resetView": "إعادة ضبط العرض",
+    "rotate": "تدوير",
+    "print": "طباعة",
+    "pageOf": "صفحة {{current}} من {{total}} ({{count}} ملف)",
+    "pagePlaceholder": "صفحة",
+    "go": "اذهب"
+  },
+  "dataList": {
+    "filesModalTitle": "الملفات المرفقة",
+    "noFiles": "لا توجد ملفات",
+    "preview": "معاينة",
+    "download": "تحميل",
+    "close": "إغلاق",
+    "imageLoadFailed": "تعذر تحميل الصورة.",
+    "downloadFile": "تحميل الملف",
+    "showFiles": "عرض الملفات",
+    "searchByRecordPlaceholder": "البحث حسب رقم السجل ...",
+    "importBackup": "استيراد قاعدة البيانات",
+    "importing": "جاري الاستيراد...",
+    "importSuccess": "✅ تم استيراد النسخة الاحتياطية بنجاح!",
+    "importError": "⚠ فشل استيراد النسخة الاحتياطية!",
+    "importInvalidFormat": "يُسمح فقط بملفات .sql أو .json.",
+    "columns": {
+      "id": "المعرف",
+      "files": "الملفات",
+      "balganama": "الوثيقة"
+    }
   }
 }

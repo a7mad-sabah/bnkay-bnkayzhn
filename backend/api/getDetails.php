@@ -1,12 +1,15 @@
 <?php
 include __DIR__ . "/db.php";
+require_once __DIR__ . "/storage_config.php";
 
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: *");
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// بنکەی فایلەکانی ناو D:/uploads/ لە ڕێگای Apache Alias
-$UPLOADS_URL = "http://localhost/uploads/";
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$hostHeader = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$scriptDir = rtrim(str_replace("\\", "/", dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+$FILE_PROXY_URL = $scheme . "://" . $hostHeader . $scriptDir . "/get_file.php?file=";
 
 $type = trim($_GET['type'] ?? '');
 $id   = isset($_GET['id']) ? intval($_GET['id']) : 0;
@@ -96,16 +99,25 @@ if (!empty($rawMedia)) {
         }
 
         if (preg_match('/^https?:\/\//i', $str)) {
-            $fullPaths[] = $str;
+            $afterUploads = preg_split('#/uploads/#i', $str, 2);
+            if (isset($afterUploads[1]) && $afterUploads[1] !== '') {
+                $rel = ltrim(rawurldecode(parse_url($afterUploads[1], PHP_URL_PATH) ?: $afterUploads[1]), "/");
+                $fullPaths[] = $FILE_PROXY_URL . rawurlencode($rel);
+            } else {
+                $fullPaths[] = $str;
+            }
         } else {
-            $cleanRel = preg_replace('#^(\.\./)+|^(api/)?uploads/#i', '', ltrim($str, "/"));
-            $cleanRel = preg_replace('#^(files|balganama)/#i', '', $cleanRel);
+            $cleanRel = str_replace("\\", "/", $str);
+            $cleanRel = preg_replace('#^(\.\./)+|^(api/)?uploads/#i', '', ltrim($cleanRel, "/"));
+            $cleanRel = preg_replace('#^(files|balganama)/#i', 'file/', $cleanRel);
 
             if (strpos($cleanRel, $subFolder) === 0) {
-                $fullPaths[] = $UPLOADS_URL . $cleanRel;
+                $relPath = $cleanRel;
             } else {
-                $fullPaths[] = $UPLOADS_URL . $subFolder . basename($cleanRel);
+                $relPath = $subFolder . ltrim($cleanRel, "/");
             }
+
+            $fullPaths[] = $FILE_PROXY_URL . rawurlencode($relPath);
         }
     }
 }

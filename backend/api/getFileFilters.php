@@ -1,3 +1,4 @@
+
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, OPTIONS");
@@ -10,48 +11,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 include __DIR__ . "/db.php";
-$conn->set_charset("utf8mb4");
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-if ($conn->connect_error) {
-    echo json_encode(["status" => "error", "message" => "DB error"]);
-    exit;
-}
+try {
+    $conn->set_charset("utf8mb4");
 
-$farmanga = [];
-$shwen = [];
-
-$resFarmanga = $conn->query("
-    SELECT DISTINCT TRIM(`farmanga`) AS val
-    FROM `file`
-    WHERE `farmanga` IS NOT NULL AND TRIM(`farmanga`) != ''
-    ORDER BY val ASC
-");
-if ($resFarmanga) {
-    while ($row = $resFarmanga->fetch_assoc()) {
-        $farmanga[] = $row['val'];
+    if ($conn->connect_error) {
+        http_response_code(500);
+        echo json_encode(["status" => "error", "message" => "DB error"], JSON_UNESCAPED_UNICODE);
+        exit;
     }
-    $resFarmanga->free();
-}
 
-$resShwen = $conn->query("
-    SELECT DISTINCT TRIM(`shwen`) AS val
-    FROM `file`
-    WHERE `shwen` IS NOT NULL AND TRIM(`shwen`) != ''
-    ORDER BY val ASC
-");
-if ($resShwen) {
-    while ($row = $resShwen->fetch_assoc()) {
-        $shwen[] = $row['val'];
+    $farmanga = [];
+    $shwen = [];
+
+    $resFarmanga = $conn->query("
+        SELECT DISTINCT TRIM(`farmanga`) AS val
+        FROM `file`
+        WHERE `farmanga` IS NOT NULL AND TRIM(`farmanga`) != ''
+        ORDER BY val ASC
+    ");
+    if ($resFarmanga) {
+        while ($row = $resFarmanga->fetch_assoc()) {
+            $farmanga[] = $row['val'];
+        }
+        $resFarmanga->free();
     }
-    $resShwen->free();
+
+    $resShwen = $conn->query("
+        SELECT DISTINCT TRIM(`shwen`) AS val
+        FROM `file`
+        WHERE `shwen` IS NOT NULL AND TRIM(`shwen`) != ''
+        ORDER BY val ASC
+    ");
+    if ($resShwen) {
+        while ($row = $resShwen->fetch_assoc()) {
+            $shwen[] = $row['val'];
+        }
+        $resShwen->free();
+    }
+
+    echo json_encode([
+        "status" => "success",
+        "data" => [
+            "farmanga" => $farmanga,
+            "shwen" => $shwen
+        ]
+    ], JSON_UNESCAPED_UNICODE);
+
+    $conn->close();
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode([
+        "status" => "error",
+        "message" => "Query error: " . $e->getMessage()
+    ], JSON_UNESCAPED_UNICODE);
 }
-
-echo json_encode([
-    "status" => "success",
-    "data" => [
-        "farmanga" => $farmanga,
-        "shwen" => $shwen
-    ]
-], JSON_UNESCAPED_UNICODE);
-
-$conn->close();

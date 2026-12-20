@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import { BASE_URL } from "../config/api";
@@ -53,18 +54,24 @@ const buildZncirayGshti = (fields = {}) => {
   return `${key}${farmangaNum}-${polen}`;
 };
 
-const isImageFile = (file) => {
-  if (!file) return false;
-  if (file.type && file.type.startsWith("image/")) return true;
-  return /\.(jpg|jpeg|png|webp|gif|bmp|svg)$/i.test(file.name || "");
+const BATCH_SIZE = 20;
+
+const chunkArray = (arr = [], size = BATCH_SIZE) => {
+  const chunks = [];
+  for (let i = 0; i < arr.length; i += size) {
+    chunks.push(arr.slice(i, i + size));
+  }
+  return chunks;
 };
+
+const normalizeApiBase = () => String(BASE_URL || "").replace(/\/+$/, "");
 
 /* ================= TABS CONFIG ================= */
 const tabsData = [
   {
     label: "گۆڤار",
     key: "govar",
-    api: `${BASE_URL}addGovar.php`,
+    api: `${normalizeApiBase()}/addGovar.php`,
     fields: {
       naw: "",
       jori_balga: "",
@@ -89,7 +96,7 @@ const tabsData = [
   {
     label: "ڕۆژنامە",
     key: "newspaper",
-    api: `${BASE_URL}addRojnama.php`,
+    api: `${normalizeApiBase()}/addRojnama.php`,
     fields: {
       naw: "",
       jori_balga: "",
@@ -114,7 +121,7 @@ const tabsData = [
   {
     label: "وێنە",
     key: "photos",
-    api: `${BASE_URL}addphoto.php`,
+    api: `${normalizeApiBase()}/addphoto.php`,
     fields: {
       photo_type: "",
       name: "",
@@ -136,7 +143,7 @@ const tabsData = [
   {
     label: "نامە",
     key: "nama",
-    api: `${BASE_URL}addname.php`,
+    api: `${normalizeApiBase()}/addname.php`,
     fields: {
       nusari_nama: "",
       bo_kenardrawa: "",
@@ -157,7 +164,7 @@ const tabsData = [
   {
     label: "بەڵگەنامە",
     key: "files",
-    api: `${BASE_URL}addFiles.php`,
+    api: `${normalizeApiBase()}/addFiles.php`,
     fields: {
       farmanga: "",
       zhmaray_farmanga: "",
@@ -181,7 +188,7 @@ const tabsData = [
   {
     label: "ڤیدیۆ",
     key: "videos",
-    api: `${BASE_URL}addVideo.php`,
+    api: `${normalizeApiBase()}/addVideo.php`,
     fields: {
       naw: "",
       maway_video: "",
@@ -199,7 +206,7 @@ const tabsData = [
   {
     label: "دەستنووس",
     key: "manuscripts",
-    api: `${BASE_URL}addManuscript.php`,
+    api: `${normalizeApiBase()}/addManuscript.php`,
     fields: {
       naw: "",
       nusar: "",
@@ -217,7 +224,7 @@ const tabsData = [
   {
     label: "پەڕەگراف",
     key: "paragraphs",
-    api: `${BASE_URL}addParagraph.php`,
+    api: `${normalizeApiBase()}/addParagraph.php`,
     fields: {
       serokeri_paragraf: "",
       nawarok: "",
@@ -234,7 +241,7 @@ const tabsData = [
   {
     label: "کتێب",
     key: "books",
-    api: `${BASE_URL}addBook.php`,
+    api: `${normalizeApiBase()}/addBook.php`,
     fields: {
       naw: "",
       nuseran: "",
@@ -254,7 +261,7 @@ const tabsData = [
   {
     label: "دەنگ",
     key: "audios",
-    api: `${BASE_URL}addAudio.php`,
+    api: `${normalizeApiBase()}/addAudio.php`,
     fields: {
       naw: "",
       maway_deng: "",
@@ -346,21 +353,13 @@ const labelsKU = {
 const SimpleTabs = () => {
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState("");
   const [formData, setFormData] = useState(() =>
     Object.fromEntries(tabsData.map((t) => [t.key, { ...t.fields }])),
   );
 
   const objectUrlsRef = useRef(new Map());
-
-  const getOrCreatePreviewUrl = (file) => {
-    if (!(file instanceof File)) return null;
-    if (objectUrlsRef.current.has(file)) {
-      return objectUrlsRef.current.get(file);
-    }
-    const url = URL.createObjectURL(file);
-    objectUrlsRef.current.set(file, url);
-    return url;
-  };
+  const folderInputRef = useRef(null);
 
   const revokePreviewUrl = (file) => {
     if (file instanceof File && objectUrlsRef.current.has(file)) {
@@ -382,6 +381,13 @@ const SimpleTabs = () => {
       objectUrlsRef.current.clear();
     };
   }, []);
+
+  useEffect(() => {
+    if (folderInputRef.current) {
+      folderInputRef.current.setAttribute("webkitdirectory", "");
+      folderInputRef.current.setAttribute("directory", "");
+    }
+  }, [activeTabIndex]);
 
   const activeTab = tabsData[activeTabIndex];
 
@@ -406,6 +412,20 @@ const SimpleTabs = () => {
     });
   };
 
+  const handleFolderSelect = (tabKey, field, fileList) => {
+    const files = Array.from(fileList || []).filter((f) =>
+      /\.(jpg|jpeg|png|webp|gif|bmp|tif|tiff|pdf)$/i.test(f.name || ""),
+    );
+    files.sort((a, b) =>
+      (a.webkitRelativePath || a.name).localeCompare(
+        b.webkitRelativePath || b.name,
+        undefined,
+        { numeric: true, sensitivity: "base" },
+      ),
+    );
+    handleChange(tabKey, field, files);
+  };
+
   const handleRemoveSelectedFile = (tabKey, field, indexToRemove) => {
     setFormData((prev) => {
       const currentList = Array.isArray(prev[tabKey]?.[field])
@@ -426,13 +446,16 @@ const SimpleTabs = () => {
     });
   };
 
-  const handleSubmit = (tab) => {
+  const handleSubmit = async (tab) => {
     const fields = { ...formData[tab.key] };
     const cleanTags = formatCommaList(fields.tagekan);
     const cleanBabatakan = formatCommaList(fields.babatakan);
     if (tab.key === "files") {
       fields.znciray_gshti = buildZncirayGshti(fields);
     }
+
+    const mediaKey = tab.key === "files" ? "balganama" : "file_path";
+    const mediaFiles = Array.isArray(fields[mediaKey]) ? fields[mediaKey] : [];
 
     const empty = Object.entries(fields).some(([key, value]) => {
       if (key === "zhmaray_tomar") return false;
@@ -448,110 +471,138 @@ const SimpleTabs = () => {
     });
 
     if (empty) {
+      Swal.fire({
+        icon: "warning",
+        title: "خانەکان تەواو نین",
+        text: "تکایە هەموو خانە پێویستەکان و فایلەکان پڕ بکەرەوە.",
+      });
       return;
     }
 
-    const form = new FormData();
-    Object.entries(fields).forEach(([key, value]) => {
-      if (key === "zhmaray_tomar") return;
-      if (key === "file_path") {
-        value.forEach((f) => form.append("file_path[]", f));
-      } else if (key === "balganama") {
-        value.forEach((imgFile) => form.append("balganama[]", imgFile));
-      } else if (key === "tagekan") {
-        form.append("tagekan", cleanTags);
-      } else if (key === "babatakan") {
-        form.append("babatakan", cleanBabatakan);
-      } else {
-        form.append(key, value);
-      }
-    });
+    const chunks = chunkArray(mediaFiles, BATCH_SIZE);
+    let recordId = null;
+    let lastResponseData = null;
 
     setLoading(true);
-    fetch(tab.api, { method: "POST", body: form })
-      .then((res) => res.json())
-      .then((data) => {
-        setLoading(false);
-        if (data.status === "success") {
-          AddSuccessToast.fire({
-            icon: "success",
-            title: "زانیارییەکان بە سەرکەوتوویی زیاد کران",
-          });
+    try {
+      for (let i = 0; i < chunks.length; i++) {
+        setUploadProgress(
+          chunks.length > 1
+            ? `زیادکردنی بەشی ${i + 1} لە ${chunks.length} بۆ یەک ڕیکۆرد (${mediaFiles.length} فایل)...`
+            : "ناردنی زانیارییەکان...",
+        );
 
-          revokeFilesList(fields.file_path);
-          revokeFilesList(fields.balganama);
+        const form = new FormData();
+        Object.entries(fields).forEach(([key, value]) => {
+          if (
+            key === "zhmaray_tomar" ||
+            key === "file_path" ||
+            key === "balganama"
+          ) {
+            return;
+          }
+          if (key === "tagekan") {
+            form.append("tagekan", cleanTags);
+          } else if (key === "babatakan") {
+            form.append("babatakan", cleanBabatakan);
+          } else {
+            form.append(key, value);
+          }
+        });
 
-          const generatedTomar =
-            data.data?.zhmaray_tomar ?? data.data?.id ?? "";
-          setFormData((prev) => ({
-            ...prev,
-            [tab.key]: {
-              ...tab.fields,
-              ...(tab.key === "files"
-                ? {
-                    rozh: todayISO(),
-                    balganama: [],
-                    znciray_gshti: "",
-                    zhmaray_tomar: generatedTomar,
-                  }
-                : {
-                    zhmaray_tomar: generatedTomar,
-                  }),
-            },
-          }));
+        chunks[i].forEach((file) => {
+          form.append(`${mediaKey}[]`, file);
+        });
+
+        if (recordId) {
+          form.append("record_id", String(recordId));
+          form.append("append_files", "1");
         }
-      })
-      .catch(() => {
-        setLoading(false);
+        form.append("batch_index", String(i));
+        form.append("total_batches", String(chunks.length));
+
+        const res = await fetch(tab.api, { method: "POST", body: form });
+        const data = await res.json();
+        if (data.status !== "success") {
+          throw new Error(data.message || "هەڵە لە ناردن");
+        }
+
+        const returnedId = data.data?.id ?? data.id ?? null;
+        if (i === 0 && chunks.length > 1 && !returnedId) {
+          throw new Error(
+            "سێرڤەر record_id نەناردووەتەوە؛ بۆ پاراستنی یەک ڕیکۆرد، API دەبێت id بگەڕێنێتەوە.",
+          );
+        }
+        if (returnedId) {
+          recordId = returnedId;
+        }
+        lastResponseData = data;
+      }
+
+      setLoading(false);
+      setUploadProgress("");
+
+      AddSuccessToast.fire({
+        icon: "success",
+        title: "هەموو فایلەکان لە یەک ڕیکۆرددا سەیڤ کران",
       });
+
+      revokeFilesList(fields.file_path);
+      revokeFilesList(fields.balganama);
+
+      const generatedTomar =
+        lastResponseData?.data?.zhmaray_tomar ?? recordId ?? "";
+
+      setFormData((prev) => ({
+        ...prev,
+        [tab.key]: {
+          ...tab.fields,
+          ...(tab.key === "files"
+            ? {
+                rozh: todayISO(),
+                balganama: [],
+                znciray_gshti: "",
+                zhmaray_tomar: generatedTomar,
+              }
+            : {
+                zhmaray_tomar: generatedTomar,
+              }),
+        },
+      }));
+    } catch (err) {
+      setLoading(false);
+      setUploadProgress("");
+      Swal.fire({
+        icon: "error",
+        title: "ناردن سەرکەوتوو نەبوو",
+        text: err?.message || "کێشەیەک لە کاتی ناردنی بەشەکان ڕوویدا.",
+      });
+    }
   };
 
   const renderSelectedMediaPreview = (field, filesList) => {
     if (!Array.isArray(filesList) || filesList.length === 0) return null;
 
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5 pt-2">
-        {filesList.map((file, idx) => {
-          const isImg = isImageFile(file);
-          const previewUrl = isImg ? getOrCreatePreviewUrl(file) : null;
-
-          return (
-            <div
-              key={`${file.name}-${file.size}-${idx}`}
-              className="relative rounded-xl overflow-hidden border border-gray-600 bg-gray-900 h-24 flex flex-col justify-between"
+      <div className="flex flex-wrap gap-2 pt-2 max-h-40 overflow-y-auto">
+        {filesList.map((file, idx) => (
+          <div
+            key={`${file.name}-${file.size}-${idx}`}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-600 text-xs text-gray-200"
+          >
+            <span className="truncate max-w-[220px]">{file.name}</span>
+            <button
+              type="button"
+              onClick={() =>
+                handleRemoveSelectedFile(activeTab.key, field, idx)
+              }
+              title="لابردن"
+              className="text-red-400 hover:text-red-300 font-bold cursor-pointer"
             >
-              {isImg && previewUrl ? (
-                <img
-                  src={previewUrl}
-                  alt={file.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="flex-1 flex flex-col items-center justify-center p-2 text-center text-indigo-300">
-                  <span className="text-lg">📄</span>
-                  <span className="text-[10px] text-gray-300 truncate w-full">
-                    {file.name}
-                  </span>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() =>
-                  handleRemoveSelectedFile(activeTab.key, field, idx)
-                }
-                title="لابردن"
-                className="absolute top-1 left-1 w-5 h-5 rounded-full bg-red-600/90 hover:bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow cursor-pointer"
-              >
-                ✕
-              </button>
-
-              <div className="bg-black/75 px-1.5 py-0.5 text-[10px] text-gray-200 truncate">
-                {file.name}
-              </div>
-            </div>
-          );
-        })}
+              ✕
+            </button>
+          </div>
+        ))}
       </div>
     );
   };
@@ -613,87 +664,55 @@ const SimpleTabs = () => {
       );
     }
 
-    if (field === "balganama") {
+    if (field === "balganama" || field === "file_path") {
+      const isBalganama = field === "balganama";
+
       return (
         <div key={field} className="col-span-1 md:col-span-2 space-y-2">
-          <label className="block text-sm font-medium text-white">
-            {labelsKU[field] || field} (وێنەی بەڵگەنامە)
-          </label>
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-600 border-dashed rounded-xl cursor-pointer bg-gray-800 hover:bg-gray-750 transition-all group">
-            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-              <svg
-                className="w-8 h-8 mb-3 text-gray-300 group-hover:text-indigo-400 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                ></path>
-              </svg>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="block text-sm font-medium text-white">
+              {labelsKU[field] || field}{" "}
+              {isBalganama ? "(وێنەی بەڵگەنامە)" : ""}
+            </label>
+
+            <button
+              type="button"
+              onClick={() => folderInputRef.current?.click()}
+              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer"
+            >
+              📁 هەڵبژاردنی فۆڵدەر
+            </button>
+          </div>
+
+          <input
+            ref={folderInputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) =>
+              handleFolderSelect(activeTab.key, field, e.target.files)
+            }
+          />
+
+          <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-gray-600 border-dashed rounded-xl cursor-pointer bg-gray-800 hover:bg-gray-750 transition-all group">
+            <div className="flex flex-col items-center justify-center py-4">
               <p className="mb-1 text-sm text-gray-300 group-hover:text-white">
                 <span className="font-semibold">
-                  وێنەکانی بەڵگەنامە لێرە دابنە
+                  {isBalganama
+                    ? "وێنەکانی بەڵگەنامە لێرە دابنە"
+                    : "فایلەکان لێرە دابنە"}
                 </span>{" "}
                 یان بۆ هەڵبژاردن کلیک بکە
               </p>
               <p className="text-xs text-gray-400">
                 {fields[field]?.length > 0
-                  ? `🖼️ ${fields[field].length} وێنە هەڵبژێردراوە`
-                  : "دەتوانیت زیاتر لە یەک وێنە هەڵبژێریت"}
+                  ? `📂 ${fields[field].length} فایل هەڵبژێردراوە (هەمووی لە یەک ڕیکۆرد بە دەستەی ${BATCH_SIZE})`
+                  : "دەتوانیت فۆڵدەر یان چەند فایلێک هەڵبژێریت"}
               </p>
             </div>
             <input
               type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(e) =>
-                handleChange(activeTab.key, field, Array.from(e.target.files))
-              }
-            />
-          </label>
-          {renderSelectedMediaPreview(field, fields[field])}
-        </div>
-      );
-    }
-
-    if (field === "file_path") {
-      return (
-        <div key={field} className="col-span-1 md:col-span-2 space-y-2">
-          <label className="block text-sm font-medium text-white">
-            {labelsKU[field] || field}
-          </label>
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-600 border-dashed rounded-xl cursor-pointer bg-gray-800 hover:bg-gray-750 transition-all group">
-            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-              <svg
-                className="w-8 h-8 mb-3 text-gray-300 group-hover:text-indigo-400 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                ></path>
-              </svg>
-              <p className="mb-1 text-sm text-gray-300 group-hover:text-white">
-                <span className="font-semibold">فایلەکان لێرە دابنە</span> یان
-                بۆ هەڵبژاردن کلیک بکە
-              </p>
-              <p className="text-xs text-gray-400">
-                {fields[field]?.length > 0
-                  ? `📂 ${fields[field].length} فایل هەڵبژێردراوە`
-                  : "پشتیوانی چەند فایلێک دەكات"}
-              </p>
-            </div>
-            <input
-              type="file"
+              accept={isBalganama ? "image/*" : undefined}
               multiple
               className="hidden"
               onChange={(e) =>
@@ -749,7 +768,6 @@ const SimpleTabs = () => {
   return (
     <div className="max-w-6xl mx-auto my-6 px-6" dir="rtl">
       <div className="w-full bg-gray-700 rounded-xl shadow shadow-indigo-200 p-6">
-        {/* Header Title */}
         <div className="mb-6 text-center">
           <h2 className="text-xl font-bold text-white tracking-wide">
             سیستەمی تۆمارکردنی زانیاری
@@ -759,7 +777,6 @@ const SimpleTabs = () => {
           </p>
         </div>
 
-        {/* Tabs Navigation */}
         <div className="flex flex-wrap gap-2 p-1.5 bg-gray-800 rounded-xl mb-6">
           {tabsData.map((tab, i) => (
             <button
@@ -777,7 +794,6 @@ const SimpleTabs = () => {
           ))}
         </div>
 
-        {/* Main Form Container */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -800,36 +816,18 @@ const SimpleTabs = () => {
             )}
           </div>
 
-          <div className="pt-4 flex justify-end border-t border-gray-600">
+          <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-600">
+            <span className="text-xs text-indigo-200">
+              {uploadProgress || ""}
+            </span>
+
             <button
               type="submit"
               disabled={loading}
               className="w-full md:w-auto px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/30 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
-                <>
-                  <svg
-                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                  <span>چاوەڕوان بە...</span>
-                </>
+                <span>{uploadProgress || "چاوەڕوان بە..."}</span>
               ) : (
                 <span>ناردنی زانیاریەکان</span>
               )}

@@ -1,6 +1,6 @@
 <?php
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -36,11 +36,32 @@ if (!$table || !$id || empty($fields) || !in_array($table, $allowed_tables, true
     die(json_encode(["error" => "Required fields are missing or invalid table"], JSON_UNESCAPED_UNICODE));
 }
 
-// فۆڵدەری سەرەکی لەناو D:/uploads/
-$folderName = ($table === "file") ? "file" : $table;
-$dir = getArchiveUploadDir($folderName);
+// خوێندنەوەی ڕیکۆردی ئێستا بۆ دۆزینەوەی فۆڵدەری تایبەت و فایلەکانی
+$currentRow = [];
+$selCur = $conn->prepare("SELECT * FROM `$table` WHERE `id` = ? LIMIT 1");
+if ($selCur) {
+    $selCur->bind_param("i", $id);
+    $selCur->execute();
+    $resCur = $selCur->get_result();
+    if ($r = $resCur->fetch_assoc()) {
+        $currentRow = $r;
+    }
+    $selCur->close();
+}
 
-// وەرگرتنی لیستی وێنە سڕاوەکان و سڕینەوەیان لە D:/uploads/...
+$folderName = ($table === "file") ? "file" : $table;
+$baseSectionDir = rtrim(getArchiveUploadDir($folderName), "/\\");
+$storageRootReal = realpath(ARCHIVE_STORAGE_ROOT);
+
+$recordFolderKey = "";
+if ($table === "file") {
+    $recordFolderKey = trim((string)($fields['znciray_gshti'] ?? $currentRow['znciray_gshti'] ?? ""));
+} else {
+    $recordFolderKey = trim((string)($currentRow['zhmaray_tomar'] ?? $fields['zhmaray_tomar'] ?? $id));
+}
+$recordFolder = sanitizeArchiveFolderName($recordFolderKey, (string)$id);
+
+// وەرگرتنی لیستی وێنە سڕاوەکان و سڕینەوەیان لەناو D:/uploads/<section>/...
 $deleted_balganama = [];
 if (isset($_POST['deleted_balganama'])) {
     $decDel = json_decode($_POST['deleted_balganama'], true);
@@ -64,28 +85,40 @@ foreach ($deleted_media_map as $items) {
     }
 }
 
+$normalizeRelPath = function (string $raw) use ($folderName): string {
+    $clean = trim(str_replace("\\", "/", $raw));
+    $clean = preg_replace('#^(/+|\.\./)+#', '', $clean);
+    $clean = preg_replace('#^(api/)?uploads/#i', '', $clean);
+    if (stripos($clean, $folderName . "/") === 0) {
+        $clean = substr($clean, strlen($folderName) + 1);
+    }
+    return $clean;
+};
+
 foreach (array_unique($allDeletedNames) as $delName) {
-    $safeName = basename((string)$delName);
-    $filePath = $dir . $safeName;
-    if ($safeName !== "" && is_file($filePath)) {
-        @unlink($filePath);
+    $rel = $normalizeRelPath((string)$delName);
+    if ($rel === "") continue;
+    $candidate = $baseSectionDir . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $rel);
+    $realFile = realpath($candidate);
+    $rootPrefix = $storageRootReal ? rtrim($storageRootReal, "\\/") . DIRECTORY_SEPARATOR : '';
+    if ($realFile && $rootPrefix !== '' && strpos($realFile, $rootPrefix) === 0 && is_file($realFile)) {
+        @unlink($realFile);
     }
 }
 
-// بارکردنی وێنە نوێیەکانی بەڵگەنامە بۆ ناو D:/uploads/file/
+// بارکردنی وێنە نوێیەکانی بەڵگەنامە لەناو ژێرفۆڵدەری تایبەت
 $uploaded_balganama = [];
+$targetDir = getArchiveUploadDir($folderName, $recordFolder);
+
 if (!empty($_FILES['balganama']['name'][0])) {
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
-    }
     $allowed_ext = ["jpg", "jpeg", "png", "webp", "gif"];
     foreach ($_FILES['balganama']['name'] as $i => $origName) {
         if ($_FILES['balganama']['error'][$i] === 0) {
             $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
             if (in_array($ext, $allowed_ext, true)) {
                 $newName = uniqid("balg_", true) . "." . $ext;
-                if (move_uploaded_file($_FILES['balganama']['tmp_name'][$i], $dir . $newName)) {
-                    $uploaded_balganama[] = $newName;
+                if (move_uploaded_file($_FILES['balganama']['tmp_name'][$i], $targetDir . $newName)) {
+                    $uploaded_balganama[] = $recordFolder . "/" . $newName;
                 }
             }
         }
@@ -103,26 +136,17 @@ if ($table === "file" && (isset($fields['balganama']) || !empty($uploaded_balgan
         if (is_array($decodedField)) {
             $baseList = $decodedField;
         }
-    } else {
-        $sel = $conn->prepare("SELECT `balganama` FROM `file` WHERE `id` = ?");
-        if ($sel) {
-            $sel->bind_param("i", $id);
-            $sel->execute();
-            $res = $sel->get_result();
-            if ($row = $res->fetch_assoc()) {
-                $decodedExisting = json_decode($row['balganama'] ?? '[]', true);
-                if (is_array($decodedExisting)) {
-                    $baseList = $decodedExisting;
-                }
-            }
-            $sel->close();
+    } elseif (isset($currentRow['balganama'])) {
+        $decodedExisting = json_decode($currentRow['balganama'] ?? '[]', true);
+        if (is_array($decodedExisting)) {
+            $baseList = $decodedExisting;
         }
     }
 
-    $deletedSet = array_map(fn($n) => basename((string)$n), $deleted_balganama);
+    $deletedSet = array_map(fn($n) => $normalizeRelPath((string)$n), $deleted_balganama);
     $remainingList = array_values(array_filter(
         $baseList,
-        fn($n) => !in_array(basename((string)$n), $deletedSet, true)
+        fn($n) => !in_array($normalizeRelPath((string)$n), $deletedSet, true)
     ));
 
     if (!empty($uploaded_balganama)) {
@@ -150,7 +174,6 @@ foreach ($fields as $key => $value) {
         $value = json_encode($value, JSON_UNESCAPED_UNICODE);
     }
 
-    // بەتاڵکردنی بەرواری DATE بۆ null تا لە MySQL کێشە دروست نەکات
     if (in_array($key, ["rozhi_krdnawa", "rozhi_daxstn", "rozh"], true) && trim((string)$value) === "") {
         $value = null;
     }
@@ -183,4 +206,3 @@ if ($stmt->execute()) {
 
 $stmt->close();
 $conn->close();
-?>
