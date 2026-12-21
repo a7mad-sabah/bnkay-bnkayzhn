@@ -30,6 +30,8 @@
   "language": "اللغة",
   "welcome": "مرحباً بكم في موقعنا",
   "footer_text": "جميع الحقوق محفوظة",
+        "logoAlt": "شعار ژين",
+      "centerName": "مركز التوثيق والدراسات ژين",
   "photos": "صور",
   "manuscript": "مخطوطة",
   "journal": "جريدة",
@@ -212,7 +214,6 @@
     "columns": {
       "id": "المعرف",
       "files": "الملفات",
-      "balganama": "الوثيقة"
-    }
+      "balganama": "الوثيقة"    }
   }
 }

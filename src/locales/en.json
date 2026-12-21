@@ -30,6 +30,8 @@
   "language": "Language",
   "welcome": "Welcome to our website",
   "footer_text": "All rights reserved",
+        "logoAlt": "Zhin Logo",
+      "centerName": "Zhin Documentation and Research Center",
   "photos": "Photo",
   "manuscript": "Manuscript",
   "journal": "Journal",
@@ -210,7 +212,6 @@
     "columns": {
       "id": "ID",
       "files": "Files",
-      "balganama": "Document"
-    }
+      "balganama": "Document"    }
   }
 }

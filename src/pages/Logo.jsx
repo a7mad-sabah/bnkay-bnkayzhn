@@ -1,9 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import logo from "../assets/logo.png";
 import { useNavigate } from "react-router-dom";
-import { BASE_URL } from "../config/api";
 
 const Logo = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const goHome = () => {
@@ -12,18 +13,16 @@ const Logo = () => {
 
   return (
     <div className="flex flex-col justify-center items-center pt-8 space-y-2">
-      <button onClick={goHome}>
+      <button type="button" onClick={goHome}>
         <img
           src={logo}
-          alt="Logo"
+          alt={t("logoAlt")}
           className="w-20 h-20 cursor-pointer hover:scale-105 transition-transform duration-300"
         />
       </button>
-      {/* <p className="text-xs text-slate-500 font-medium tracking-wide">
-        ژین – بنکەی زانست و فێرکاری
-      </p> */}
       <p className="text-xs text-white font-medium tracking-wide">
-بنکەی بەڵگاندن و لێکۆڵینەوەی ژین       </p>
+        {t("centerName")}
+      </p>
     </div>
   );
 };
