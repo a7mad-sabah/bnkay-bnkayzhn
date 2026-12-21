@@ -121,7 +121,22 @@ function attachRowMediaUrls(array $row, string $table, string $proxyBase): array
     return $row;
 }
 
-$field = $_GET['field'] ?? '';
+function tableHasColumn(mysqli $conn, string $table, string $column): bool {
+    $res = $conn->query("SHOW COLUMNS FROM `$table`");
+    if (!$res) {
+        return false;
+    }
+    while ($col = $res->fetch_assoc()) {
+        if (isset($col['Field']) && $col['Field'] === $column) {
+            $res->free();
+            return true;
+        }
+    }
+    $res->free();
+    return false;
+}
+
+$field = trim($_GET['field'] ?? '');
 $value = trim($_GET['value'] ?? '');
 
 if ($field === '' || $value === '') {
@@ -132,7 +147,7 @@ if ($field === '' || $value === '') {
 // 🔐 فیلدە ڕێگەپێدراوەکان (بەڵگەنامە و بەشەکانی تر)
 $allowedFields = [
     'naw', 'jori_balga', 'sal', 'sarnuser', 'xawen_imtiyaz',
-    'ziman', 'bash', 'nuseran', 'tagekan',
+    'ziman', 'bash', 'nuseran', 'tagekan', 'tags',
     'photo_type', 'photographer', 'capture_location',
     'nusari_nama', 'jori_nama',
     'farmanga', 'zhmaray_farmanga', 'zhmaray_polenkrdn',
@@ -145,25 +160,13 @@ if (!in_array($field, $allowedFields, true)) {
     exit;
 }
 
-// 📦 هەموو تەیبڵەکان (بە زیادکردنی file بۆ بەڵگەنامە)
 $tables = ['govar', 'rojname', 'nama', 'photos', 'file'];
-$likeFields = ['nuseran', 'tagekan', 'bash', 'babatakan'];
+$likeFields = ['nuseran', 'tagekan', 'tags', 'bash', 'babatakan'];
 $proxyBase = buildProxyBaseUrl();
 $results = [];
 
 foreach ($tables as $table) {
-    // ⚠️ دڵنیابوونەوە لەوەی فیلدەکە لە table ـەکەدا هەیە
-    $colStmt = $conn->prepare("SHOW COLUMNS FROM `$table` LIKE ?");
-    if (!$colStmt) {
-        continue;
-    }
-    $colStmt->bind_param("s", $field);
-    $colStmt->execute();
-    $check = $colStmt->get_result();
-    $hasCol = $check && $check->num_rows > 0;
-    $colStmt->close();
-
-    if (!$hasCol) {
+    if (!tableHasColumn($conn, $table, $field)) {
         continue;
     }
 
@@ -172,12 +175,18 @@ foreach ($tables as $table) {
         $stmt = $conn->prepare(
             "SELECT *, '$table' AS type FROM `$table` WHERE `$field` LIKE ?"
         );
+        if (!$stmt) {
+            continue;
+        }
         $search = '%' . $cleanSearchValue . '%';
         $stmt->bind_param("s", $search);
     } else {
         $stmt = $conn->prepare(
-            "SELECT *, '$table' AS type FROM `$table` WHERE `$field` = ?"
+            "SELECT *, '$table' AS type FROM `$table` WHERE TRIM(`$field`) = TRIM(?)"
         );
+        if (!$stmt) {
+            continue;
+        }
         $stmt->bind_param("s", $value);
     }
 
