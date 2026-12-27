@@ -21,7 +21,7 @@ const Serch = () => {
 
   return (
     <div
-      className="m-6 font-myFont"
+      className="m-4 font-myFont"
       dir={i18n.language === "en" ? "ltr" : "rtl"}
     >
       <div className="text-center">

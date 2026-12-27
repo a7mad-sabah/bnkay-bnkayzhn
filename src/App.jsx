@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -17,7 +15,7 @@ import Serch from "./pages/Serch";
 import FieldPage from "../src/pages/FieldPage";
 import DetailsPage from "./pages/DetailsPage";
 import EditData from "./pages/EditData";
-import { Maximize, LogOut, ArrowUp, Info, X } from "lucide-react";
+import { Maximize, LogOut, ArrowUp } from "lucide-react";
 import DataList from "./pages/DataList";
 
 const ADMIN_STORAGE_KEY = "is_admin";
@@ -32,15 +30,10 @@ const readAdminState = () => {
 };
 
 const App = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isAdmin, setIsAdmin] = useState(readAdminState);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [showIssueToast, setShowIssueToast] = useState(false);
   const scrollContainerRef = useRef(null);
-
-  const isRtl = ["ku", "ar", "fa", "ckb"].includes(
-    (i18n.language || "ku").split("-")[0].toLowerCase(),
-  );
 
   // هاوئاهەنگکردنی باری ئەدمین لەگەڵ Navbar لە ڕێگەی localStorage و event
   useEffect(() => {
@@ -145,26 +138,6 @@ const App = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // تۆستی ئاگادارکەرەوەی کێشە: هەر ٢٠ خولەک جارێک بۆ ١٠ چرکە
-  useEffect(() => {
-    let hideTimer;
-
-    const triggerIssueToast = () => {
-      setShowIssueToast(true);
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => {
-        setShowIssueToast(false);
-      }, 10 * 1000);
-    };
-
-    const interval = setInterval(triggerIssueToast, 20 * 60 * 1000);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(hideTimer);
-    };
-  }, []);
-
   // فەنکشنی گەورەکردن و بچووککردنەوەی شاشە (Fullscreen)
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -197,29 +170,6 @@ const App = () => {
         isAdmin ? "select-text" : "select-none"
       }`}
     >
-      <style>{`
-        @keyframes appToastIn {
-          0% {
-            opacity: 0;
-            transform: translate(-50%, 14px) scale(0.96);
-          }
-          100% {
-            opacity: 1;
-            transform: translate(-50%, 0) scale(1);
-          }
-        }
-        .app-toast-animate {
-          animation: appToastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .app-toast-animate {
-            animation: none;
-            opacity: 1;
-            transform: translate(-50%, 0);
-          }
-        }
-      `}</style>
-
       <BrowserRouter>
         <Navbar />
 
@@ -243,34 +193,8 @@ const App = () => {
             <Route path="/DataList" element={<DataList />} />
             <Route path="*" element={<P404 />} />
           </Routes>
-
         </main>
       </BrowserRouter>
-
-      {/* تۆستی ئاگادارکەرەوەی کێشە لە خوارەوەی ناوەڕاست */}
-      {showIssueToast && (
-        <div
-          dir={isRtl ? "rtl" : "ltr"}
-          role="status"
-          className="app-toast-animate fixed bottom-5 left-1/2 z-[60] max-w-md w-[calc(100%-2rem)] sm:w-auto rounded-2xl bg-slate-900/95 backdrop-blur-xl text-slate-100 px-4 py-3 shadow-2xl border border-indigo-500/40 flex items-center gap-3"
-        >
-          <Info className="w-5 h-5 text-indigo-400 shrink-0" />
-          <p className="text-xs leading-relaxed flex-1">
-            {t(
-              "issueNoticeToast",
-              "لە کاتی بوونی هەر کێشەیەک، تکایە ئاگادارمان بکەرەوە.",
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={() => setShowIssueToast(false)}
-            className="text-slate-400 hover:text-white transition-colors cursor-pointer"
-            aria-label={t("close", "داخستن")}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* بەتنی چوونە سەرەوە لە گۆشەی خوارەوەی لای چەپ */}
       {showScrollTop && (
