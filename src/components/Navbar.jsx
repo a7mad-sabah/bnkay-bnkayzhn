@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -13,24 +12,39 @@ import {
 } from "lucide-react";
 import Logo from "../pages/Logo";
 
+const LANGUAGES = [
+  { code: "ku", name: "کوردی" },
+  { code: "ar", name: "عربي" },
+  { code: "fa", name: "فارسی" },
+  { code: "en", name: "English" },
+];
+
+const RTL_CODES = new Set(["ku", "ar", "fa", "ckb"]);
+const ADMIN_STORAGE_KEY = "is_admin";
+const ADMIN_EVENT_NAME = "admin-status-changed";
+
+const readAdminState = () => {
+  try {
+    return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
 const Navbar = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const languages = [
-    { code: "ku", name: "کوردی" },
-    { code: "ar", name: "عربي" },
-    { code: "fa", name: "فارسی" },
-    { code: "en", name: "English" },
-  ];
+  const langKey = (i18n.language || "ku").split("-")[0].toLowerCase();
+  const isRtl = RTL_CODES.has(langKey);
 
   const [selectedLang, setSelectedLang] = useState(() => {
-    return languages.find((l) => l.code === i18n.language) || languages[0];
+    return LANGUAGES.find((l) => l.code === langKey) || LANGUAGES[0];
   });
 
   const [isOpen, setIsOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(readAdminState);
   const [toastMessage, setToastMessage] = useState(null);
 
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -40,6 +54,17 @@ const Navbar = () => {
 
   const userMenuRef = useRef(null);
   const langMenuRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  const setAdminSession = (value) => {
+    setIsAdmin(value);
+    try {
+      localStorage.setItem(ADMIN_STORAGE_KEY, value ? "true" : "false");
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new Event(ADMIN_EVENT_NAME));
+  };
 
   useEffect(() => {
     const adminRoutes = ["/AddData", "/EditData", "/DataList"];
@@ -49,16 +74,13 @@ const Navbar = () => {
   }, [location.pathname, isAdmin, navigate]);
 
   useEffect(() => {
-    const currentLang = i18n.language || "ku";
+    const currentLang = (i18n.language || "ku").split("-")[0].toLowerCase();
     if (currentLang !== selectedLang.code) {
       i18n.changeLanguage(selectedLang.code);
     }
-    document.documentElement.dir =
-      selectedLang.code === "ar" ||
-      selectedLang.code === "fa" ||
-      selectedLang.code === "ku"
-        ? "rtl"
-        : "ltr";
+    document.documentElement.dir = RTL_CODES.has(selectedLang.code)
+      ? "rtl"
+      : "ltr";
   }, [selectedLang, i18n]);
 
   useEffect(() => {
@@ -74,9 +96,20 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = (message) => {
     setToastMessage(message);
-    setTimeout(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 3000);
   };
@@ -85,18 +118,15 @@ const Navbar = () => {
     setSelectedLang(lang);
     setIsOpen(false);
     i18n.changeLanguage(lang.code);
-    document.documentElement.dir =
-      lang.code === "ar" || lang.code === "fa" || lang.code === "ku"
-        ? "rtl"
-        : "ltr";
+    document.documentElement.dir = RTL_CODES.has(lang.code) ? "rtl" : "ltr";
   };
 
   const handleLogin = (e) => {
     e.preventDefault();
     if (username === "admin" && password === "1234") {
-      showToast("✨ بەخێربێیت ئەدمین!");
+      showToast(" بەخێربێیت ئەدمین!");
       setShowModal(false);
-      setIsAdmin(true);
+      setAdminSession(true);
       setUsername("");
       setPassword("");
     } else {
@@ -104,11 +134,60 @@ const Navbar = () => {
     }
   };
 
+  const navLinks = [
+    { to: "/", label: t("home") },
+    { to: "/Chalaki", label: t("activity") },
+    { to: "/ktebxana", label: t("library") },
+    { to: "/Blawkrawa", label: t("published") },
+  ];
+
   return (
     <div>
       <style>{`
         * {
           font-family: 'myFont', sans-serif;
+        }
+        @keyframes navBarIn {
+          0% {
+            opacity: 0;
+            transform: translateY(-14px) scale(0.985);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        @keyframes navItemIn {
+          0% {
+            opacity: 0;
+            transform: translateY(-6px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes fade-in {
+          from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .navbar-animate {
+          animation: navBarIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .nav-item-animate {
+          animation: navItemIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .animate-fade-in {
+          animation: fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .navbar-animate,
+          .nav-item-animate,
+          .animate-fade-in {
+            animation: none;
+            opacity: 1;
+            transform: none;
+          }
         }
       `}</style>
 
@@ -123,17 +202,21 @@ const Navbar = () => {
 
       {/* 🔹 زۆر گرنگە: z-40 دانراوە تا هەموو ناڤباڕەکە بکەوێتە سەرووی ئۆبجێکتەکانی ناو لاپەڕەکە */}
       <div className="mt-6 font-myFont flex justify-center px-4 md:px-8 relative z-40">
-        <header className="flex items-center justify-between px-8 py-3 md:py-4 shadow-xl shadow-indigo-950/20 max-w-[76%] w-full bg-slate-800/90 backdrop-blur-md rounded-2xl border border-slate-700/60 relative transition-all duration-300">
+        <header
+          key={langKey}
+          className="navbar-animate flex items-center justify-between px-8 py-3 md:py-4 shadow-xl shadow-indigo-950/20 max-w-[76%] w-full bg-slate-800/90 backdrop-blur-md rounded-2xl border border-slate-700/60 relative transition-all duration-300"
+        >
           {/* بەشی پرۆفایل/یوزەر */}
           <div className="relative z-50" ref={userMenuRef}>
             {isAdmin ? (
               <button
+                type="button"
                 onClick={() => {
-                  setIsAdmin(false);
-                  showToast("🔄 گەڕایەوە بۆ باری یوزەر");
+                  setAdminSession(false);
+                  showToast(" گەڕایەوە بۆ باری یوزەر");
                   navigate("/");
                 }}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-all duration-200"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-all duration-200 cursor-pointer"
               >
                 <LogOut size={15} />
                 <span>دەرچوون</span>
@@ -141,30 +224,38 @@ const Navbar = () => {
             ) : (
               <div>
                 <button
+                  type="button"
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-700/80 hover:bg-indigo-600 text-white border border-slate-600 hover:border-indigo-500 transition-all duration-200 shadow-sm"
+                  className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-700/80 hover:bg-indigo-600 text-white border border-slate-600 hover:border-indigo-500 transition-all duration-200 shadow-sm cursor-pointer"
                 >
                   <User size={20} />
                 </button>
 
                 {showUserMenu && (
-                  <div className="absolute right-0 rtl:right-0 ltr:left-0 mt-3 w-44 bg-slate-900 border border-slate-700 shadow-2xl rounded-2xl p-1.5 z-[100] animate-fade-in text-right">
+                  <div
+                    dir={isRtl ? "rtl" : "ltr"}
+                    className={`absolute mt-3 w-44 bg-slate-900 border border-slate-700 shadow-2xl rounded-2xl p-1.5 z-[100] animate-fade-in ${
+                      isRtl ? "right-0 text-right" : "left-0 text-left"
+                    }`}
+                  >
                     <button
+                      type="button"
                       onClick={() => {
                         setShowUserMenu(false);
-                        showToast("👤 بەخێربێیت یوزەر!");
+                        showToast(" بەخێربێیت یوزەر!");
                       }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all cursor-pointer"
                     >
                       <User size={16} className="text-indigo-400" />
                       <span>{t("User")}</span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         setShowUserMenu(false);
                         setShowModal(true);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all cursor-pointer"
                     >
                       <ShieldCheck size={16} className="text-indigo-400" />
                       <span>{t("Admin")}</span>
@@ -177,30 +268,26 @@ const Navbar = () => {
 
           {/* بەشی بەستەرەکان (Links) */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
-            <Link
-              className="text-slate-300 hover:text-indigo-400 transition-colors"
-              to="/"
-            >
-              {t("home")}
-            </Link>
-            <Link
-              className="text-slate-300 hover:text-indigo-400 transition-colors"
-              to="/Chalaki"
-            >
-              {t("activity")}
-            </Link>
-            <Link
-              className="text-slate-300 hover:text-indigo-400 transition-colors"
-              to="/ktebxana"
-            >
-              {t("library")}
-            </Link>
-            <Link
-              className="text-slate-300 hover:text-indigo-400 transition-colors"
-              to="/Blawkrawa"
-            >
-              {t("published")}
-            </Link>
+            {navLinks.map((item, idx) => {
+              const isActive = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  style={{ animationDelay: `${80 + idx * 50}ms` }}
+                  className={`nav-item-animate relative py-1 transition-colors ${
+                    isActive
+                      ? "text-indigo-400 font-semibold"
+                      : "text-slate-300 hover:text-indigo-400"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-indigo-400" />
+                  )}
+                </Link>
+              );
+            })}
             {isAdmin && (
               <div className="flex items-center gap-6 pr-6 border-r border-slate-700">
                 <Link
@@ -228,8 +315,9 @@ const Navbar = () => {
           {/* 🔹 بەشی هەڵبژاردنی زمان - زۆرباش ڕێککراوە بە z-[100] */}
           <div className="relative z-50" ref={langMenuRef}>
             <button
+              type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white text-xs font-medium border border-slate-600 hover:border-slate-500 transition-all duration-200"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white text-xs font-medium border border-slate-600 hover:border-slate-500 transition-all duration-200 cursor-pointer"
             >
               <Globe size={15} className="text-indigo-400" />
               <span>{selectedLang.name}</span>
@@ -240,8 +328,13 @@ const Navbar = () => {
             </button>
 
             {isOpen && (
-              <ul className="absolute left-0 rtl:left-0 ltr:right-0 mt-3 w-32 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl py-1.5 z-[100] animate-fade-in">
-                {languages.map((lang) => (
+              <ul
+                dir={isRtl ? "rtl" : "ltr"}
+                className={`absolute mt-3 w-32 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl py-1.5 z-[100] animate-fade-in ${
+                  isRtl ? "left-0" : "right-0"
+                }`}
+              >
+                {LANGUAGES.map((lang) => (
                   <li
                     key={lang.code}
                     className={`px-3.5 py-2 cursor-pointer text-xs transition-colors ${
@@ -268,8 +361,9 @@ const Navbar = () => {
             dir="rtl"
           >
             <button
+              type="button"
               onClick={() => setShowModal(false)}
-              className="absolute top-4 left-4 text-slate-400 hover:text-red-400 transition-colors bg-slate-800 p-1.5 rounded-xl"
+              className="absolute top-4 left-4 text-slate-400 hover:text-red-400 transition-colors bg-slate-800 p-1.5 rounded-xl cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -321,7 +415,7 @@ const Navbar = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/30 transition-all text-sm mt-2"
+                className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/30 transition-all text-sm mt-2 cursor-pointer"
               >
                 چوونەژوورەوە
               </button>
@@ -329,16 +423,6 @@ const Navbar = () => {
           </div>
         </div>
       )}
-
-      <style>{`
-        @keyframes fade-in {
-          from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-fade-in {
-          animation: fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-      `}</style>
     </div>
   );
 };
