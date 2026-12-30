@@ -5,41 +5,142 @@ header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
     exit(0);
 }
 
 include __DIR__ . "/db.php";
 require_once __DIR__ . "/storage_config.php";
 
-$conn = new mysqli($host, $user, $pass, $db);
-if ($conn->connect_error) {
-    die(json_encode(["error" => "Connection failed: " . $conn->connect_error], JSON_UNESCAPED_UNICODE));
-}
-$conn->set_charset("utf8mb4");
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$allowed_tables = ["govar", "rojname", "photos", "nama", "file"];
+function resolveFolderForTable(string $table, string $column = ""): string {
+    $t = strtolower(trim($table));
+    $c = strtolower(trim($column));
 
-$is_multipart = isset($_POST['table']) || isset($_POST['fields']);
-if ($is_multipart) {
-    $table = $_POST['table'] ?? null;
-    $id = isset($_POST['id']) ? intval($_POST['id']) : null;
-    $fields_raw = $_POST['fields'] ?? [];
-    $fields = is_string($fields_raw) ? json_decode($fields_raw, true) : (array)$fields_raw;
-} else {
-    $data = json_decode(file_get_contents("php://input"), true) ?? [];
-    $table = $data['table'] ?? null;
-    $id = isset($data['id']) ? intval($data['id']) : null;
-    $fields = isset($data['fields']) && is_array($data['fields']) ? $data['fields'] : [];
+    if ($c === "balganama" || $t === "file" || $t === "files") {
+        return "file";
+    }
+    if ($t === "videos") return "video";
+    if ($t === "paragraphs") return "paragraph";
+    if ($t === "manuscripts") return "dastnows";
+    if ($t === "audios") return "deng";
+    if ($t === "books") return "keteb";
+
+    return $t !== "" ? $t : "file";
 }
 
-if (!$table || !$id || empty($fields) || !in_array($table, $allowed_tables, true)) {
-    die(json_encode(["error" => "Required fields are missing or invalid table"], JSON_UNESCAPED_UNICODE));
+function normalizeMediaRelPath(string $raw, string $folderName): string {
+    $clean = trim($raw);
+    if ($clean === "" || strtolower($clean) === "null") {
+        return "";
+    }
+
+    if (stripos($clean, "get_file.php?file=") !== false) {
+        $query = parse_url($clean, PHP_URL_QUERY);
+        if (is_string($query)) {
+            parse_str($query, $params);
+            if (!empty($params['file'])) {
+                $clean = (string)$params['file'];
+            }
+        }
+    }
+
+    $pathPart = parse_url($clean, PHP_URL_PATH);
+    $clean = is_string($pathPart) && $pathPart !== "" ? $pathPart : $clean;
+    $clean = rawurldecode($clean);
+    $clean = str_replace("\\", "/", $clean);
+    $clean = preg_replace('#^(/+|\.\./)+#', '', $clean);
+    $clean = preg_replace('#^(api/)?uploads/#i', '', $clean);
+    $clean = preg_replace('#^(files|balganama)/#i', 'file/', $clean);
+
+    if ($folderName !== "" && stripos($clean, $folderName . "/") === 0) {
+        $clean = substr($clean, strlen($folderName) + 1);
+    }
+
+    return trim($clean, "/");
 }
 
-// خوێندنەوەی ڕیکۆردی ئێستا بۆ دۆزینەوەی فۆڵدەری تایبەت و فایلەکانی
-$currentRow = [];
-$selCur = $conn->prepare("SELECT * FROM `$table` WHERE `id` = ? LIMIT 1");
-if ($selCur) {
+function decodeMediaList($raw): array {
+    if (empty($raw)) {
+        return [];
+    }
+    if (is_array($raw)) {
+        $items = $raw;
+    } else {
+        $trimmed = trim((string)$raw);
+        if ($trimmed === "" || $trimmed === "[]" || strtolower($trimmed) === "null") {
+            return [];
+        }
+        $decoded = json_decode($trimmed, true);
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+            $items = $decoded;
+        } else {
+            $items = preg_split('/[،,]+/u', $trimmed);
+        }
+    }
+
+    $result = [];
+    foreach ($items as $item) {
+        if (is_array($item)) {
+            $val = (string)($item['url'] ?? $item['path'] ?? $item['name'] ?? '');
+        } else {
+            $val = (string)$item;
+        }
+        $val = trim($val);
+        if ($val !== "" && strtolower($val) !== "null") {
+            $result[] = $val;
+        }
+    }
+    return array_values(array_unique($result));
+}
+
+try {
+    $conn = new mysqli($host, $user, $pass, $db);
+    $conn->set_charset("utf8mb4");
+
+    $allowed_tables = ["govar", "rojname", "photos", "nama", "file"];
+    $media_columns = ["balganama", "file_path"];
+
+    $rawJsonBody = file_get_contents("php://input");
+    $jsonData = json_decode($rawJsonBody, true);
+    $is_multipart = isset($_POST['table']) || isset($_POST['fields']) || !empty($_FILES);
+
+    if ($is_multipart) {
+        $table = isset($_POST['table']) ? trim((string)$_POST['table']) : null;
+        $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        $fields_raw = $_POST['fields'] ?? [];
+        $fields = is_string($fields_raw) ? (json_decode($fields_raw, true) ?? []) : (array)$fields_raw;
+
+        $deleted_balganama = decodeMediaList($_POST['deleted_balganama'] ?? []);
+        $deleted_media_raw = $_POST['deleted_media'] ?? [];
+        $deleted_media_map = is_string($deleted_media_raw)
+            ? (json_decode($deleted_media_raw, true) ?? [])
+            : (array)$deleted_media_raw;
+    } else {
+        $data = is_array($jsonData) ? $jsonData : [];
+        $table = isset($data['table']) ? trim((string)$data['table']) : null;
+        $id = isset($data['id']) ? intval($data['id']) : 0;
+        $fields = isset($data['fields']) && is_array($data['fields']) ? $data['fields'] : [];
+
+        $deleted_balganama = decodeMediaList($data['deleted_balganama'] ?? []);
+        $deleted_media_map = isset($data['deleted_media']) && is_array($data['deleted_media'])
+            ? $data['deleted_media']
+            : [];
+    }
+
+    if (!$table || $id <= 0 || !is_array($fields) || empty($fields) || !in_array($table, $allowed_tables, true)) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "error" => "Required fields are missing or invalid table"
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // خوێندنەوەی ڕیکۆردی ئێستا
+    $currentRow = [];
+    $selCur = $conn->prepare("SELECT * FROM `$table` WHERE `id` = ? LIMIT 1");
     $selCur->bind_param("i", $id);
     $selCur->execute();
     $resCur = $selCur->get_result();
@@ -47,162 +148,192 @@ if ($selCur) {
         $currentRow = $r;
     }
     $selCur->close();
-}
 
-$folderName = ($table === "file") ? "file" : $table;
-$baseSectionDir = rtrim(getArchiveUploadDir($folderName), "/\\");
-$storageRootReal = realpath(ARCHIVE_STORAGE_ROOT);
-
-$recordFolderKey = "";
-if ($table === "file") {
-    $recordFolderKey = trim((string)($fields['znciray_gshti'] ?? $currentRow['znciray_gshti'] ?? ""));
-} else {
-    $recordFolderKey = trim((string)($currentRow['zhmaray_tomar'] ?? $fields['zhmaray_tomar'] ?? $id));
-}
-$recordFolder = sanitizeArchiveFolderName($recordFolderKey, (string)$id);
-
-// وەرگرتنی لیستی وێنە سڕاوەکان و سڕینەوەیان لەناو D:/uploads/<section>/...
-$deleted_balganama = [];
-if (isset($_POST['deleted_balganama'])) {
-    $decDel = json_decode($_POST['deleted_balganama'], true);
-    if (is_array($decDel)) {
-        $deleted_balganama = $decDel;
+    if (empty($currentRow)) {
+        http_response_code(404);
+        echo json_encode([
+            "success" => false,
+            "error" => "Record not found"
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
     }
-}
 
-$deleted_media_map = [];
-if (isset($_POST['deleted_media'])) {
-    $decMap = json_decode($_POST['deleted_media'], true);
-    if (is_array($decMap)) {
-        $deleted_media_map = $decMap;
-    }
-}
-
-$allDeletedNames = $deleted_balganama;
-foreach ($deleted_media_map as $items) {
-    if (is_array($items)) {
-        $allDeletedNames = array_merge($allDeletedNames, $items);
-    }
-}
-
-$normalizeRelPath = function (string $raw) use ($folderName): string {
-    $clean = trim(str_replace("\\", "/", $raw));
-    $clean = preg_replace('#^(/+|\.\./)+#', '', $clean);
-    $clean = preg_replace('#^(api/)?uploads/#i', '', $clean);
-    if (stripos($clean, $folderName . "/") === 0) {
-        $clean = substr($clean, strlen($folderName) + 1);
-    }
-    return $clean;
-};
-
-foreach (array_unique($allDeletedNames) as $delName) {
-    $rel = $normalizeRelPath((string)$delName);
-    if ($rel === "") continue;
-    $candidate = $baseSectionDir . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $rel);
-    $realFile = realpath($candidate);
+    $storageRootReal = realpath(ARCHIVE_STORAGE_ROOT);
     $rootPrefix = $storageRootReal ? rtrim($storageRootReal, "\\/") . DIRECTORY_SEPARATOR : '';
-    if ($realFile && $rootPrefix !== '' && strpos($realFile, $rootPrefix) === 0 && is_file($realFile)) {
-        @unlink($realFile);
+
+    // کۆکردنەوەی هەموو فایلە سڕاوەکان بەپێی خانە
+    $deletedByColumn = [];
+    foreach ($media_columns as $col) {
+        $deletedByColumn[$col] = [];
     }
-}
 
-// بارکردنی وێنە نوێیەکانی بەڵگەنامە لەناو ژێرفۆڵدەری تایبەت
-$uploaded_balganama = [];
-$targetDir = getArchiveUploadDir($folderName, $recordFolder);
+    if (!empty($deleted_balganama)) {
+        $deletedByColumn["balganama"] = array_merge($deletedByColumn["balganama"], $deleted_balganama);
+    }
 
-if (!empty($_FILES['balganama']['name'][0])) {
-    $allowed_ext = ["jpg", "jpeg", "png", "webp", "gif"];
-    foreach ($_FILES['balganama']['name'] as $i => $origName) {
-        if ($_FILES['balganama']['error'][$i] === 0) {
-            $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-            if (in_array($ext, $allowed_ext, true)) {
-                $newName = uniqid("balg_", true) . "." . $ext;
-                if (move_uploaded_file($_FILES['balganama']['tmp_name'][$i], $targetDir . $newName)) {
-                    $uploaded_balganama[] = $recordFolder . "/" . $newName;
+    foreach ($deleted_media_map as $colKey => $items) {
+        $colName = strtolower(trim((string)$colKey));
+        if (!in_array($colName, $media_columns, true)) {
+            $colName = "balganama";
+        }
+        $deletedByColumn[$colName] = array_merge($deletedByColumn[$colName], decodeMediaList($items));
+    }
+
+    // سڕینەوەی فیزیکی فایلە دیاریکراوەکان لە دیسک
+    $deletedDiskFiles = [];
+    foreach ($deletedByColumn as $colName => $items) {
+        $folderName = resolveFolderForTable($table, $colName);
+        $baseSectionDir = rtrim(getArchiveUploadDir($folderName), "/\\");
+
+        foreach (array_unique($items) as $delName) {
+            $rel = normalizeMediaRelPath((string)$delName, $folderName);
+            if ($rel === "" || $rel === "." || $rel === "..") {
+                continue;
+            }
+            $candidate = $baseSectionDir . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $rel);
+            $realFile = realpath($candidate);
+            if ($realFile && $rootPrefix !== '' && strpos($realFile, $rootPrefix) === 0 && is_file($realFile)) {
+                if (@unlink($realFile)) {
+                    $deletedDiskFiles[] = $rel;
                 }
             }
         }
     }
-}
 
-// ڕێکخستنی لیستی کۆتایی وێنەکانی balganama بۆ خشتەی file
-if ($table === "file" && (isset($fields['balganama']) || !empty($uploaded_balganama) || !empty($deleted_balganama))) {
-    $baseList = [];
+    // دۆزینەوەی فۆڵدەری ڕیکۆرد بۆ بارکردنی فایلە نوێیەکان
+    $defaultFolder = resolveFolderForTable($table, "balganama");
+    if ($table === "file") {
+        $recordFolderKey = trim((string)($fields['znciray_gshti'] ?? $currentRow['znciray_gshti'] ?? ""));
+    } else {
+        $recordFolderKey = trim((string)($currentRow['zhmaray_tomar'] ?? $fields['zhmaray_tomar'] ?? $id));
+    }
+    $recordFolder = sanitizeArchiveFolderName($recordFolderKey, (string)$id);
 
-    if (isset($fields['balganama'])) {
-        $decodedField = is_string($fields['balganama'])
-            ? json_decode($fields['balganama'], true)
-            : (array)$fields['balganama'];
-        if (is_array($decodedField)) {
-            $baseList = $decodedField;
+    $allowed_ext = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "pdf"];
+    $uploadedByColumn = [];
+
+    foreach ($media_columns as $colName) {
+        $uploadedByColumn[$colName] = [];
+        if (empty($_FILES[$colName]['name']) || !is_array($_FILES[$colName]['name'])) {
+            continue;
         }
-    } elseif (isset($currentRow['balganama'])) {
-        $decodedExisting = json_decode($currentRow['balganama'] ?? '[]', true);
-        if (is_array($decodedExisting)) {
-            $baseList = $decodedExisting;
+
+        $colFolder = resolveFolderForTable($table, $colName);
+        $targetDir = rtrim(getArchiveUploadDir($colFolder, $recordFolder), "/\\") . DIRECTORY_SEPARATOR;
+
+        foreach ($_FILES[$colName]['name'] as $i => $origName) {
+            if (($_FILES[$colName]['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                $ext = strtolower(pathinfo((string)$origName, PATHINFO_EXTENSION));
+                if (in_array($ext, $allowed_ext, true)) {
+                    $prefix = $colName === "balganama" ? "balg_" : "media_";
+                    $newName = uniqid($prefix, true) . "." . $ext;
+                    $tmpName = $_FILES[$colName]['tmp_name'][$i];
+                    if (is_uploaded_file($tmpName) && move_uploaded_file($tmpName, $targetDir . $newName)) {
+                        $uploadedByColumn[$colName][] = $recordFolder . "/" . $newName;
+                    }
+                }
+            }
         }
     }
 
-    $deletedSet = array_map(fn($n) => $normalizeRelPath((string)$n), $deleted_balganama);
-    $remainingList = array_values(array_filter(
-        $baseList,
-        fn($n) => !in_array($normalizeRelPath((string)$n), $deletedSet, true)
-    ));
+    // ڕێکخستنی لیستی کۆتایی بۆ هەموو خانە میدیاییەکانی خشتەکە
+    foreach ($media_columns as $colName) {
+        $hasColumnInRow = array_key_exists($colName, $currentRow);
+        $hasColumnInFields = array_key_exists($colName, $fields);
+        $hasDeleted = !empty($deletedByColumn[$colName]);
+        $hasUploaded = !empty($uploadedByColumn[$colName]);
 
-    if (!empty($uploaded_balganama)) {
-        $remainingList = array_values(array_unique(array_merge($remainingList, $uploaded_balganama)));
+        if (!$hasColumnInRow && !$hasColumnInFields && !$hasDeleted && !$hasUploaded) {
+            continue;
+        }
+
+        $colFolder = resolveFolderForTable($table, $colName);
+        $baseList = [];
+
+        if ($hasColumnInFields) {
+            $baseList = decodeMediaList($fields[$colName]);
+        } elseif ($hasColumnInRow) {
+            $baseList = decodeMediaList($currentRow[$colName]);
+        }
+
+        $deletedSet = array_values(array_filter(array_map(
+            fn($n) => normalizeMediaRelPath((string)$n, $colFolder),
+            $deletedByColumn[$colName]
+        )));
+
+        $remainingList = array_values(array_filter(
+            $baseList,
+            fn($item) => !in_array(normalizeMediaRelPath((string)$item, $colFolder), $deletedSet, true)
+        ));
+
+        if ($hasUploaded) {
+            $remainingList = array_values(array_unique(array_merge($remainingList, $uploadedByColumn[$colName])));
+        }
+
+        $fields[$colName] = json_encode($remainingList, JSON_UNESCAPED_UNICODE);
     }
 
-    $fields['balganama'] = json_encode($remainingList, JSON_UNESCAPED_UNICODE);
-}
+    // دوورخستنەوەی کلیلە پارێزراوەکان
+    $protected_keys = ["id", "zhmaray_tomar", "files"];
+    $set = [];
+    $types = '';
+    $values = [];
 
-// دوورخستنەوەی کلیلە نەگونجاوەکان بۆ نوێکردنەوە
-$protected_keys = ["id", "zhmaray_tomar", "files"];
-$set = [];
-$types = '';
-$values = [];
+    foreach ($fields as $key => $value) {
+        if (in_array($key, $protected_keys, true)) {
+            continue;
+        }
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$key)) {
+            continue;
+        }
+        if ($table !== "file" && $key === "balganama" && !array_key_exists("balganama", $currentRow)) {
+            continue;
+        }
+        if (!array_key_exists($key, $currentRow)) {
+            continue;
+        }
 
-foreach ($fields as $key => $value) {
-    if (in_array($key, $protected_keys, true)) {
-        continue;
+        if (is_array($value)) {
+            $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+        }
+
+        if (in_array($key, ["rozhi_krdnawa", "rozhi_daxstn", "rozh"], true) && trim((string)$value) === "") {
+            $value = null;
+        }
+
+        $set[] = "`$key` = ?";
+        $types .= 's';
+        $values[] = $value;
     }
-    if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$key)) {
-        continue;
+
+    if (empty($set)) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "error" => "No updatable fields provided"
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
-    if (is_array($value)) {
-        $value = json_encode($value, JSON_UNESCAPED_UNICODE);
-    }
+    $values[] = $id;
+    $types .= 'i';
 
-    if (in_array($key, ["rozhi_krdnawa", "rozhi_daxstn", "rozh"], true) && trim((string)$value) === "") {
-        $value = null;
-    }
+    $sql = "UPDATE `$table` SET " . implode(", ", $set) . " WHERE `id` = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param($types, ...$values);
+    $stmt->execute();
+    $stmt->close();
+    $conn->close();
 
-    $set[] = "`$key` = ?";
-    $types .= 's';
-    $values[] = $value;
+    echo json_encode([
+        "success" => true,
+        "message" => "Data updated successfully",
+        "deleted_files" => array_values(array_unique($deletedDiskFiles))
+    ], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode([
+        "success" => false,
+        "error" => "Update operation failed: " . $e->getMessage()
+    ], JSON_UNESCAPED_UNICODE);
 }
-
-if (empty($set)) {
-    die(json_encode(["error" => "No updatable fields provided"], JSON_UNESCAPED_UNICODE));
-}
-
-$values[] = $id;
-$types .= 'i';
-
-$sql = "UPDATE `$table` SET " . implode(", ", $set) . " WHERE `id` = ?";
-$stmt = $conn->prepare($sql);
-if (!$stmt) {
-    die(json_encode(["error" => "Prepare failed: " . $conn->error], JSON_UNESCAPED_UNICODE));
-}
-
-$stmt->bind_param($types, ...$values);
-
-if ($stmt->execute()) {
-    echo json_encode(["success" => true, "message" => "Data updated successfully"], JSON_UNESCAPED_UNICODE);
-} else {
-    echo json_encode(["error" => "Execute failed: " . $stmt->error], JSON_UNESCAPED_UNICODE);
-}
-
-$stmt->close();
-$conn->close();
