@@ -840,14 +840,14 @@ const DataList = () => {
             <span>{t("sql")}</span>
           </button>
 
-          <button
+          {/* <button
             type="button"
             onClick={downloadJSON}
             className="flex items-center gap-2 px-3.5 py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-medium transition-all cursor-pointer"
           >
             <Code size={15} />
             <span>{t("json")}</span>
-          </button>
+          </button> */}
         </div>
       </div>
 
